@@ -1,0 +1,1396 @@
+{
+ "id": 2,
+ "jsonrpc": "2.0",
+ "result": {
+  "isIncomplete": false,
+  "items": [
+   {
+    "additionalTextEdits": [
+     {
+      "newText": "#include <cstddef>\n",
+      "range": {
+       "end": {
+        "character": 0,
+        "line": 0
+       },
+       "start": {
+        "character": 0,
+        "line": 0
+       }
+      }
+     }
+    ],
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstddef>"
+    },
+    "filterText": "nullptr_t",
+    "insertText": "nullptr_t",
+    "insertTextFormat": 1,
+    "kind": 8,
+    "label": "•nullptr_t",
+    "score": 0.6306731700897217,
+    "sortText": "40de8c34nullptr_t",
+    "textEdit": {
+     "newText": "nullptr_t",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "additionalTextEdits": [
+     {
+      "newText": "#include <cstddef>\n",
+      "range": {
+       "end": {
+        "character": 0,
+        "line": 0
+       },
+       "start": {
+        "character": 0,
+        "line": 0
+       }
+      }
+     }
+    ],
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstddef>"
+    },
+    "filterText": "ptrdiff_t",
+    "insertText": "ptrdiff_t",
+    "insertTextFormat": 1,
+    "kind": 8,
+    "label": "•ptrdiff_t",
+    "score": 0.6306731700897217,
+    "sortText": "40de8c34ptrdiff_t",
+    "textEdit": {
+     "newText": "ptrdiff_t",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "additionalTextEdits": [
+     {
+      "newText": "#include <cstddef>\n",
+      "range": {
+       "end": {
+        "character": 0,
+        "line": 0
+       },
+       "start": {
+        "character": 0,
+        "line": 0
+       }
+      }
+     }
+    ],
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstddef>"
+    },
+    "filterText": "size_t",
+    "insertText": "size_t",
+    "insertTextFormat": 1,
+    "kind": 8,
+    "label": "•size_t",
+    "score": 0.6306731700897217,
+    "sortText": "40de8c34size_t",
+    "textEdit": {
+     "newText": "size_t",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "additionalTextEdits": [
+     {
+      "newText": "#include <exception>\n",
+      "range": {
+       "end": {
+        "character": 0,
+        "line": 1
+       },
+       "start": {
+        "character": 0,
+        "line": 1
+       }
+      }
+     }
+    ],
+    "detail": "void",
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <exception>"
+    },
+    "filterText": "terminate",
+    "insertText": "terminate",
+    "insertTextFormat": 1,
+    "kind": 3,
+    "label": "•terminate()",
+    "score": 0.4456009566783905,
+    "sortText": "411bda31terminate",
+    "textEdit": {
+     "newText": "terminate",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "FILE",
+    "insertText": "FILE",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " FILE",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2FILE",
+    "textEdit": {
+     "newText": "FILE",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "clearerr",
+    "insertText": "clearerr",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " clearerr",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2clearerr",
+    "textEdit": {
+     "newText": "clearerr",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fclose",
+    "insertText": "fclose",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fclose",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fclose",
+    "textEdit": {
+     "newText": "fclose",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "feof",
+    "insertText": "feof",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " feof",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2feof",
+    "textEdit": {
+     "newText": "feof",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "ferror",
+    "insertText": "ferror",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " ferror",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2ferror",
+    "textEdit": {
+     "newText": "ferror",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fflush",
+    "insertText": "fflush",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fflush",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fflush",
+    "textEdit": {
+     "newText": "fflush",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fgetc",
+    "insertText": "fgetc",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fgetc",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fgetc",
+    "textEdit": {
+     "newText": "fgetc",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fgetpos",
+    "insertText": "fgetpos",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fgetpos",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fgetpos",
+    "textEdit": {
+     "newText": "fgetpos",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fgets",
+    "insertText": "fgets",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fgets",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fgets",
+    "textEdit": {
+     "newText": "fgets",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fopen",
+    "insertText": "fopen",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fopen",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fopen",
+    "textEdit": {
+     "newText": "fopen",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fpos_t",
+    "insertText": "fpos_t",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fpos_t",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fpos_t",
+    "textEdit": {
+     "newText": "fpos_t",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fprintf",
+    "insertText": "fprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fprintf",
+    "textEdit": {
+     "newText": "fprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fputc",
+    "insertText": "fputc",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fputc",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fputc",
+    "textEdit": {
+     "newText": "fputc",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fputs",
+    "insertText": "fputs",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fputs",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fputs",
+    "textEdit": {
+     "newText": "fputs",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fread",
+    "insertText": "fread",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fread",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fread",
+    "textEdit": {
+     "newText": "fread",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "freopen",
+    "insertText": "freopen",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " freopen",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2freopen",
+    "textEdit": {
+     "newText": "freopen",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fscanf",
+    "insertText": "fscanf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fscanf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fscanf",
+    "textEdit": {
+     "newText": "fscanf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fseek",
+    "insertText": "fseek",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fseek",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fseek",
+    "textEdit": {
+     "newText": "fseek",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fsetpos",
+    "insertText": "fsetpos",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fsetpos",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fsetpos",
+    "textEdit": {
+     "newText": "fsetpos",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "ftell",
+    "insertText": "ftell",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " ftell",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2ftell",
+    "textEdit": {
+     "newText": "ftell",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "fwrite",
+    "insertText": "fwrite",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " fwrite",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2fwrite",
+    "textEdit": {
+     "newText": "fwrite",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "getc",
+    "insertText": "getc",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " getc",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2getc",
+    "textEdit": {
+     "newText": "getc",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "getchar",
+    "insertText": "getchar",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " getchar",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2getchar",
+    "textEdit": {
+     "newText": "getchar",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "perror",
+    "insertText": "perror",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " perror",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2perror",
+    "textEdit": {
+     "newText": "perror",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "printf",
+    "insertText": "printf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " printf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2printf",
+    "textEdit": {
+     "newText": "printf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "putc",
+    "insertText": "putc",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " putc",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2putc",
+    "textEdit": {
+     "newText": "putc",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "putchar",
+    "insertText": "putchar",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " putchar",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2putchar",
+    "textEdit": {
+     "newText": "putchar",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "puts",
+    "insertText": "puts",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " puts",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2puts",
+    "textEdit": {
+     "newText": "puts",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "remove",
+    "insertText": "remove",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " remove",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2remove",
+    "textEdit": {
+     "newText": "remove",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "rename",
+    "insertText": "rename",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " rename",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2rename",
+    "textEdit": {
+     "newText": "rename",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "rewind",
+    "insertText": "rewind",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " rewind",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2rewind",
+    "textEdit": {
+     "newText": "rewind",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "scanf",
+    "insertText": "scanf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " scanf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2scanf",
+    "textEdit": {
+     "newText": "scanf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "setbuf",
+    "insertText": "setbuf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " setbuf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2setbuf",
+    "textEdit": {
+     "newText": "setbuf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "setvbuf",
+    "insertText": "setvbuf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " setvbuf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2setvbuf",
+    "textEdit": {
+     "newText": "setvbuf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "snprintf",
+    "insertText": "snprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " snprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2snprintf",
+    "textEdit": {
+     "newText": "snprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "sprintf",
+    "insertText": "sprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " sprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2sprintf",
+    "textEdit": {
+     "newText": "sprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "sscanf",
+    "insertText": "sscanf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " sscanf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2sscanf",
+    "textEdit": {
+     "newText": "sscanf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "tmpfile",
+    "insertText": "tmpfile",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " tmpfile",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2tmpfile",
+    "textEdit": {
+     "newText": "tmpfile",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "tmpnam",
+    "insertText": "tmpnam",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " tmpnam",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2tmpnam",
+    "textEdit": {
+     "newText": "tmpnam",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "ungetc",
+    "insertText": "ungetc",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " ungetc",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2ungetc",
+    "textEdit": {
+     "newText": "ungetc",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vfprintf",
+    "insertText": "vfprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vfprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vfprintf",
+    "textEdit": {
+     "newText": "vfprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vfscanf",
+    "insertText": "vfscanf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vfscanf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vfscanf",
+    "textEdit": {
+     "newText": "vfscanf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vprintf",
+    "insertText": "vprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vprintf",
+    "textEdit": {
+     "newText": "vprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vscanf",
+    "insertText": "vscanf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vscanf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vscanf",
+    "textEdit": {
+     "newText": "vscanf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vsnprintf",
+    "insertText": "vsnprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vsnprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vsnprintf",
+    "textEdit": {
+     "newText": "vsnprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vsprintf",
+    "insertText": "vsprintf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vsprintf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vsprintf",
+    "textEdit": {
+     "newText": "vsprintf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   },
+   {
+    "documentation": {
+     "kind": "plaintext",
+     "value": "From <cstdio>"
+    },
+    "filterText": "vsscanf",
+    "insertText": "vsscanf",
+    "insertTextFormat": 1,
+    "kind": 18,
+    "label": " vsscanf",
+    "score": 0.35319656133651733,
+    "sortText": "414b29d2vsscanf",
+    "textEdit": {
+     "newText": "vsscanf",
+     "range": {
+      "end": {
+       "character": 9,
+       "line": 9
+      },
+      "start": {
+       "character": 9,
+       "line": 9
+      }
+     }
+    }
+   }
+  ]
+ }
+}

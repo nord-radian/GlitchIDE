@@ -1,0 +1,432 @@
+{
+  "id": "niiet-k1921vk035",
+  "vendor": "NIIET",
+  "family": "K1921VK",
+  "mcu": "K1921VK035",
+  "core": "cortex-m4f",
+  "toolchain": {
+    "prefix": "arm-none-eabi-",
+    "tool": "arm-none-eabi-gcc",
+    "std": "gnu99",
+    "download": {
+      "linux": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
+        "archive": ".tar.xz"
+      },
+      "windows": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [
+    "-mcpu=cortex-m4",
+    "-mthumb",
+    "-mfloat-abi=hard",
+    "-mfpu=fpv4-sp-d16",
+    "-mlong-calls"
+  ],
+  "defines": [
+    "K1921VK035",
+    "OSECLK_VAL=16000000",
+    "SYSCLK_PLL",
+    "CKO_NONE",
+    "RETARGET",
+    "RETARGET_USE_UART"
+  ],
+  "c_flags": [
+    "-Wextra",
+    "-fno-builtin"
+  ],
+  "include_dirs": [
+    ".",
+    "app",
+    "platform/CMSIS/Core/Include",
+    "platform/Device/NIIET/K1921VK035/Include",
+    "platform/retarget/Template/K1921VK035"
+  ],
+  "sources": [
+    "app/*.c",
+    "platform/Device/NIIET/K1921VK035/Source/*.c",
+    "platform/Device/NIIET/K1921VK035/Source/GCC/startup_K1921VK035.S",
+    "platform/retarget/Template/K1921VK035/*.c",
+    "platform/retarget/retarget.c"
+  ],
+  "linker_script": "platform/Device/NIIET/K1921VK035/Source/GCC/K1921VK035.ld",
+  "link_flags": [
+    "--specs=nosys.specs",
+    "--specs=nano.specs",
+    "-Wl,--print-memory-usage"
+  ],
+  "profiles": {
+    "debug": {
+      "opt": "-Og -g -DDEBUG"
+    },
+    "release": {
+      "opt": "-O2"
+    }
+  },
+  "outputs": [
+    "elf",
+    "hex",
+    "bin"
+  ],
+  "svd": "tools/svd/K1921VK035.svd",
+  "debug_probe": [
+    "openocd"
+  ],
+  "status": "built by the IDE (GCC), not flashed",
+  "app_main": "app/main.c",
+  "sdk": {
+    "kind": "git",
+    "url": "https://gitflic.ru/project/niiet/k1921vkx_sdk.git",
+    "rev": "1.7.0",
+    "root": "templates/k1921vk035-bare"
+  },
+  "memory": {
+    "MFLASH": {
+      "origin": "0x00000000",
+      "length": "0x10000"
+    },
+    "RAM": {
+      "origin": "0x20000000",
+      "length": "0x4000"
+    }
+  },
+  "openocd": {
+    "interface": "interface/stlink.cfg",
+    "target": "target/k1921vk035.cfg",
+    "transport": "hla_swd"
+  },
+  "flash": {
+    "offset": "0x00000000"
+  },
+  "pins": [
+    {
+      "name": "A0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C_SCL"
+      ]
+    },
+    {
+      "name": "A1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C_SDA"
+      ]
+    },
+    {
+      "name": "A2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TCK"
+      ]
+    },
+    {
+      "name": "A3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TMS"
+      ]
+    },
+    {
+      "name": "A4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TDI",
+        "ECAP0_IO"
+      ]
+    },
+    {
+      "name": "A5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TDO",
+        "ECAP1_IO"
+      ]
+    },
+    {
+      "name": "A6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TRST",
+        "ECAP2_IO"
+      ]
+    },
+    {
+      "name": "A7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_TZ"
+      ]
+    },
+    {
+      "name": "A8",
+      "port": "A",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM0_A"
+      ]
+    },
+    {
+      "name": "A9",
+      "port": "A",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM0_B"
+      ]
+    },
+    {
+      "name": "A10",
+      "port": "A",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM1_A"
+      ]
+    },
+    {
+      "name": "A11",
+      "port": "A",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM1_B"
+      ]
+    },
+    {
+      "name": "A12",
+      "port": "A",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM2_A"
+      ]
+    },
+    {
+      "name": "A13",
+      "port": "A",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM2_B"
+      ]
+    },
+    {
+      "name": "A14",
+      "port": "A",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR0_IN"
+      ]
+    },
+    {
+      "name": "A15",
+      "port": "A",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR1_IN"
+      ]
+    },
+    {
+      "name": "B0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC_CH0"
+      ]
+    },
+    {
+      "name": "B1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "B2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "B3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "B4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_FSS"
+      ]
+    },
+    {
+      "name": "B5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_SCK"
+      ]
+    },
+    {
+      "name": "B6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_RX"
+      ]
+    },
+    {
+      "name": "B7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_TX"
+      ]
+    },
+    {
+      "name": "B8",
+      "port": "B",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART1_TX"
+      ]
+    },
+    {
+      "name": "B9",
+      "port": "B",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART1_RX"
+      ]
+    },
+    {
+      "name": "B10",
+      "port": "B",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART0_TX",
+        "QEP_S"
+      ]
+    },
+    {
+      "name": "B11",
+      "port": "B",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART0_RX",
+        "QEP_I"
+      ]
+    },
+    {
+      "name": "B12",
+      "port": "B",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN1_RX",
+        "QEP_B"
+      ]
+    },
+    {
+      "name": "B13",
+      "port": "B",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN1_TX",
+        "QEP_A"
+      ]
+    },
+    {
+      "name": "B14",
+      "port": "B",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN0_RX"
+      ]
+    },
+    {
+      "name": "B15",
+      "port": "B",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN0_TX",
+        "Z",
+        "B"
+      ]
+    }
+  ]
+}

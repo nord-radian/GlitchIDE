@@ -1,0 +1,13 @@
+/build/
+/build-*/
+/dist/
+/third_party/mingw/
+/.lh-harness/
+/config.toml
+/old_session.json
+/*.pdf
+/docs/
+/packaging/aur/
+*.log
+*.swp
+.env

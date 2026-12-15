@@ -1,0 +1,1461 @@
+{
+  "toolchain": {
+    "prefix": "arm-none-eabi-",
+    "tool": "arm-none-eabi-gcc",
+    "cc": "gcc",
+    "std": "gnu11",
+    "download": {
+      "linux": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
+        "archive": ".tar.xz"
+      },
+      "windows": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [
+    "-mcpu=cortex-m3",
+    "-mthumb"
+  ],
+  "defines": [
+    "CFG_TUSB_MCU=OPT_MCU_NONE"
+  ],
+  "include_dirs": [
+    ".",
+    "inc",
+    "tinyusb",
+    "tinyusb/common",
+    "tinyusb/device",
+    "tinyusb/class/cdc",
+    "tinyusb/osal"
+  ],
+  "sources": [
+    "main.c",
+    "src/*.c",
+    "tinyusb/**/*.c",
+    "startup_K1986VE9xI.S"
+  ],
+  "linker_script": "MiniFI_CDC.ld",
+  "memory": {
+    "FLASH": {
+      "origin": "0x08000000",
+      "length": "0x1C000"
+    },
+    "RAM": {
+      "origin": "0x20000000",
+      "length": "0x8000"
+    }
+  },
+  "link_flags": [
+    "--specs=nano.specs",
+    "--specs=nosys.specs",
+    "-Wl,--gc-sections"
+  ],
+  "profiles": {
+    "debug": {
+      "opt": "-Os -g"
+    },
+    "release": {
+      "opt": "-Os"
+    }
+  },
+  "outputs": [
+    "elf",
+    "hex",
+    "bin"
+  ],
+  "svd": "SVD/MDR32FxQI/K1986VE9xI.svd (из SPL 1.5.0, путь относительно SDK)",
+  "core_irq_count": 32,
+  "debug_probe": [
+    "cmsis-dap"
+  ],
+  "status": "built by the IDE (GCC), not flashed",
+  "c_flags": [],
+  "app_main": "main.c",
+  "sdk": {
+    "kind": "zip",
+    "url": "https://support.milandr.ru/bitrix/services/soft_download.php?id=70620",
+    "root": "minifi-cdc-template-eclipse",
+    "sha256": "ce82ce861ade45f704561ddc81080f1ccea6b3be9eeb1d4d454fe6763670ecd2"
+  },
+  "dfu": {
+    "vid": "cafe",
+    "pid": "7778",
+    "alt": 0,
+    "offset": "0x08000000"
+  },
+  "flash": {
+    "offset": "0x08000000"
+  },
+  "id": "milandr-k1986ve92u1",
+  "template": "k1986ve92",
+  "vendor": "Milandr",
+  "family": "K1986VE9x",
+  "mcu": "K1986VE92U1",
+  "core": "cortex-m3",
+  "provenance": "Milandr product page https://ic.milandr.ru/products/mikrokontrollery_i_protsessory/32_razryadnye_mikrokontrollery/risc/k1986ve92u1/ (ARM 32-bit Cortex-M3 r2p0, 80 MHz, 128 KB Flash, 32 KB RAM, VE9x family); SDK/template minifi-cdc-template-eclipse (MDR32FxQI) as used by existing k1986ve92 target.",
+  "pins": [
+    {
+      "name": "PA0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA0",
+        "EXT_INT1"
+      ]
+    },
+    {
+      "name": "PA1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA1",
+        "TMR1_CH1",
+        "TMR2_CH1"
+      ]
+    },
+    {
+      "name": "PA2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA2",
+        "TMR1_CH1N",
+        "TMR2_CH1N"
+      ]
+    },
+    {
+      "name": "PA3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA3",
+        "TMR1_CH2",
+        "TMR2_CH2"
+      ]
+    },
+    {
+      "name": "PA4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA4",
+        "TMR1_CH2N",
+        "TMR2_CH2N"
+      ]
+    },
+    {
+      "name": "PA5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA5",
+        "TMR1_CH3",
+        "TMR2_CH3"
+      ]
+    },
+    {
+      "name": "PA6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA6",
+        "CAN1_TX",
+        "UART1_RXD"
+      ]
+    },
+    {
+      "name": "PA7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA7",
+        "CAN1_RX",
+        "UART1_TXD"
+      ]
+    },
+    {
+      "name": "PA8",
+      "port": "A",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA8",
+        "TMR1_CH3N",
+        "TMR2_CH3N"
+      ]
+    },
+    {
+      "name": "PA9",
+      "port": "A",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA9",
+        "TMR1_CH4",
+        "TMR2_CH4"
+      ]
+    },
+    {
+      "name": "PA10",
+      "port": "A",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA10",
+        "nUART1DTR",
+        "TMR2_CH4N"
+      ]
+    },
+    {
+      "name": "PA11",
+      "port": "A",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA11",
+        "nUART1RTS",
+        "TMR2_BLK"
+      ]
+    },
+    {
+      "name": "PA12",
+      "port": "A",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA12",
+        "nUART1RI",
+        "TMR2_ETR"
+      ]
+    },
+    {
+      "name": "PA13",
+      "port": "A",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA13",
+        "nUART1DCD",
+        "TMR1_CH4N"
+      ]
+    },
+    {
+      "name": "PA14",
+      "port": "A",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA14",
+        "nUART1DSR",
+        "TMR1_BLK"
+      ]
+    },
+    {
+      "name": "PA15",
+      "port": "A",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA15",
+        "nUART1CTS",
+        "TMR1_ETR"
+      ]
+    },
+    {
+      "name": "PB0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA16",
+        "TMR3_CH1",
+        "UART1_TXD"
+      ]
+    },
+    {
+      "name": "PB1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA17",
+        "TMR3_CH1N",
+        "UART2_RXD"
+      ]
+    },
+    {
+      "name": "PB2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA18",
+        "TMR3_CH2",
+        "CAN1_TX"
+      ]
+    },
+    {
+      "name": "PB3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA19",
+        "TMR3_CH2N",
+        "CAN1_RX"
+      ]
+    },
+    {
+      "name": "PB4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA20",
+        "TMR3_BLK",
+        "TMR3_ETR"
+      ]
+    },
+    {
+      "name": "PB5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA21",
+        "UART1_TXD",
+        "TMR3_CH3"
+      ]
+    },
+    {
+      "name": "PB6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA22",
+        "UART1_RXD",
+        "TMR3_CH3N"
+      ]
+    },
+    {
+      "name": "PB7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA23",
+        "nSIROUT1",
+        "TMR3_CH4"
+      ]
+    },
+    {
+      "name": "PB8",
+      "port": "B",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA24",
+        "COMP_OUT",
+        "TMR3_CH4N"
+      ]
+    },
+    {
+      "name": "PB9",
+      "port": "B",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA25",
+        "nSIRIN1",
+        "EXT_INT4"
+      ]
+    },
+    {
+      "name": "PB10",
+      "port": "B",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA26",
+        "EXT_INT2",
+        "nSIROUT1"
+      ]
+    },
+    {
+      "name": "PB11",
+      "port": "B",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA27",
+        "EXT_INT1",
+        "COMP_OUT"
+      ]
+    },
+    {
+      "name": "PB12",
+      "port": "B",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA28",
+        "SSP1_FSS",
+        "SSP2_FSS"
+      ]
+    },
+    {
+      "name": "PB13",
+      "port": "B",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA29",
+        "SSP1_CLK",
+        "SSP2_CLK"
+      ]
+    },
+    {
+      "name": "PB14",
+      "port": "B",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA30",
+        "SSP1_RXD",
+        "SSP2_RXD"
+      ]
+    },
+    {
+      "name": "PB15",
+      "port": "B",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DATA31",
+        "SSP1_TXD",
+        "SSP2_TXD",
+        "C",
+        "198691",
+        "198692",
+        "198693",
+        "198694"
+      ]
+    },
+    {
+      "name": "PC0",
+      "port": "C",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C1_SCL",
+        "SSP2_FSS",
+        "EBUS_READY"
+      ]
+    },
+    {
+      "name": "PC1",
+      "port": "C",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_OE",
+        "I2C1_SDA",
+        "SSP2_CLK"
+      ]
+    },
+    {
+      "name": "PC2",
+      "port": "C",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_WE",
+        "TMR3_CH1",
+        "SSP2_RXD"
+      ]
+    },
+    {
+      "name": "PC3",
+      "port": "C",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_BE0",
+        "TMR3_CH1N",
+        "SSP2_TXD"
+      ]
+    },
+    {
+      "name": "PC4",
+      "port": "C",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_BE1",
+        "TMR3_CH2",
+        "TMR1_CH1"
+      ]
+    },
+    {
+      "name": "PC5",
+      "port": "C",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_BE2",
+        "TMR3_CH2N",
+        "TMR1_CH1N"
+      ]
+    },
+    {
+      "name": "PC6",
+      "port": "C",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_BE3",
+        "TMR3_CH3",
+        "TMR1_CH2"
+      ]
+    },
+    {
+      "name": "PC7",
+      "port": "C",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EBUS_CLOCK",
+        "TMR3_CH3N",
+        "TMR1_CH2N"
+      ]
+    },
+    {
+      "name": "PC8",
+      "port": "C",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN1_TX",
+        "TMR3_CH4",
+        "TMR1_CH3"
+      ]
+    },
+    {
+      "name": "PC9",
+      "port": "C",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN1_RX",
+        "TMR3_CH4N",
+        "TMR1_CH3N"
+      ]
+    },
+    {
+      "name": "PC10",
+      "port": "C",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR3_ETR",
+        "TMR1_CH4"
+      ]
+    },
+    {
+      "name": "PC11",
+      "port": "C",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR3_BLK",
+        "TMR1_CH4N"
+      ]
+    },
+    {
+      "name": "PC12",
+      "port": "C",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXT_INT2",
+        "TMR1_ETR"
+      ]
+    },
+    {
+      "name": "PC13",
+      "port": "C",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXT_INT4",
+        "TMR1_BLK"
+      ]
+    },
+    {
+      "name": "PC14",
+      "port": "C",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SSP2_FSS",
+        "CAN2_RX"
+      ]
+    },
+    {
+      "name": "PC15",
+      "port": "C",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SSP2_RXD",
+        "CAN2_TX"
+      ]
+    },
+    {
+      "name": "PD0",
+      "port": "D",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "ADC_REF+",
+        "TMR1_CH1N",
+        "UART2_RXD",
+        "TMR3_CH1"
+      ]
+    },
+    {
+      "name": "PD1",
+      "port": "D",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC_REF-",
+        "TMR1_CH1",
+        "UART2_TXD",
+        "TMR3_CH1N"
+      ]
+    },
+    {
+      "name": "PD2",
+      "port": "D",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EBUS_BUSY1",
+        "SSP2_RXD",
+        "TMR3_CH2"
+      ],
+      "adc_channel": 2
+    },
+    {
+      "name": "PD3",
+      "port": "D",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "SSP2_FSS",
+        "TMR3_CH2N"
+      ],
+      "adc_channel": 3
+    },
+    {
+      "name": "PD4",
+      "port": "D",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_ETR",
+        "nSIROUT2",
+        "TMR3_BLK"
+      ],
+      "adc_channel": 4
+    },
+    {
+      "name": "PD5",
+      "port": "D",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EBUS_CLE",
+        "SSP2_CLK",
+        "TMR2_ETR"
+      ],
+      "adc_channel": 5
+    },
+    {
+      "name": "PD6",
+      "port": "D",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EBUS_ALE",
+        "SSP2_TXD",
+        "TMR2_BLK"
+      ],
+      "adc_channel": 6
+    },
+    {
+      "name": "PD7",
+      "port": "D",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_BLK",
+        "nSIRIN2",
+        "UART1_RXD"
+      ],
+      "adc_channel": 7
+    },
+    {
+      "name": "PD8",
+      "port": "D",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH4N",
+        "TMR2_CH1",
+        "UART1_TXD"
+      ],
+      "adc_channel": 8
+    },
+    {
+      "name": "PD9",
+      "port": "D",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "CAN2_TX",
+        "TMR2_CH1N",
+        "SSP1_FSS"
+      ],
+      "adc_channel": 9
+    },
+    {
+      "name": "PD10",
+      "port": "D",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH2",
+        "TMR2_CH2",
+        "SSP1_CLK"
+      ],
+      "adc_channel": 10
+    },
+    {
+      "name": "PD11",
+      "port": "D",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH2N",
+        "TMR2_CH2N",
+        "SSP1_RXD"
+      ],
+      "adc_channel": 11
+    },
+    {
+      "name": "PD12",
+      "port": "D",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH3",
+        "TMR2_CH3",
+        "SSP1_TXD"
+      ],
+      "adc_channel": 12
+    },
+    {
+      "name": "PD13",
+      "port": "D",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH3N",
+        "TMR2_CH3N",
+        "CAN1_TX"
+      ],
+      "adc_channel": 13
+    },
+    {
+      "name": "PD14",
+      "port": "D",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH4",
+        "TMR2_CH4",
+        "CAN1_RX"
+      ],
+      "adc_channel": 14
+    },
+    {
+      "name": "PD15",
+      "port": "D",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "CAN2_RX",
+        "EBUS_BUSY2",
+        "EXT_INT3"
+      ],
+      "adc_channel": 15
+    },
+    {
+      "name": "PE0",
+      "port": "E",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DAC2_OUT",
+        "ADDR16",
+        "TMR2_CH1",
+        "CAN1_RX"
+      ]
+    },
+    {
+      "name": "PE1",
+      "port": "E",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DAC2_REF",
+        "ADDR17",
+        "TMR2_CH1N",
+        "CAN1_TX"
+      ]
+    },
+    {
+      "name": "PE2",
+      "port": "E",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "COMP_IN1",
+        "ADDR18",
+        "TMR2_CH3",
+        "TMR3_CH1"
+      ]
+    },
+    {
+      "name": "PE3",
+      "port": "E",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "COMP_IN2",
+        "ADDR19",
+        "TMR2_CH3N",
+        "TMR3_CH1N"
+      ]
+    },
+    {
+      "name": "PE4",
+      "port": "E",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "COMP_REF+",
+        "ADDR20",
+        "TMR2_CH4N",
+        "TMR3_CH2"
+      ]
+    },
+    {
+      "name": "PE5",
+      "port": "E",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "COMP_REF-",
+        "ADDR21",
+        "TMR2_BLK",
+        "TMR3_CH2N"
+      ]
+    },
+    {
+      "name": "PE6",
+      "port": "E",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "OSC_IN32",
+        "ADDR22",
+        "CAN2_RX",
+        "TMR3_CH3"
+      ]
+    },
+    {
+      "name": "PE7",
+      "port": "E",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "OSC_OUT32",
+        "ADDR23",
+        "CAN2_TX",
+        "TMR3_CH3N"
+      ]
+    },
+    {
+      "name": "PE8",
+      "port": "E",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "COMP_IN3",
+        "ADDR24",
+        "TMR2_CH4",
+        "TMR3_CH4"
+      ]
+    },
+    {
+      "name": "PE9",
+      "port": "E",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DAC1_OUT",
+        "ADDR25",
+        "TMR2_CH2",
+        "TMR3_CH4N"
+      ]
+    },
+    {
+      "name": "PE10",
+      "port": "E",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "DAC1_REF",
+        "ADDR26",
+        "TMR2_CH2N",
+        "TMR3_ETR",
+        "C",
+        "198691",
+        "198692",
+        "198693",
+        "198694"
+      ]
+    },
+    {
+      "name": "PE11",
+      "port": "E",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR27",
+        "nSIRIN1",
+        "TMR3_BLK"
+      ]
+    },
+    {
+      "name": "PE12",
+      "port": "E",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR28",
+        "SSP1_RXD",
+        "UART1_RXD"
+      ]
+    },
+    {
+      "name": "PE13",
+      "port": "E",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR29",
+        "SSP1_FSS",
+        "UART1_TXD"
+      ]
+    },
+    {
+      "name": "PE14",
+      "port": "E",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR30",
+        "TMR2_ETR",
+        "I2C1_SCL"
+      ]
+    },
+    {
+      "name": "PE15",
+      "port": "E",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR31",
+        "EXT_INT3",
+        "I2C1_SDA"
+      ]
+    },
+    {
+      "name": "PF0",
+      "port": "F",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR0",
+        "SSP1_TXD",
+        "UART2_RXD"
+      ]
+    },
+    {
+      "name": "PF1",
+      "port": "F",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR1",
+        "SSP1_CLK",
+        "UART2_TXD"
+      ]
+    },
+    {
+      "name": "PF2",
+      "port": "F",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR2",
+        "SSP1_FSS",
+        "CAN2_RX"
+      ]
+    },
+    {
+      "name": "PF3",
+      "port": "F",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR3",
+        "SSP1_RXD",
+        "CAN2_TX"
+      ]
+    },
+    {
+      "name": "PF4",
+      "port": "F",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR4"
+      ]
+    },
+    {
+      "name": "PF5",
+      "port": "F",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR5"
+      ]
+    },
+    {
+      "name": "PF6",
+      "port": "F",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR6",
+        "TMR1_CH1"
+      ]
+    },
+    {
+      "name": "PF7",
+      "port": "F",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR7",
+        "TMR1_CH1N",
+        "TMR3_CH1"
+      ]
+    },
+    {
+      "name": "PF8",
+      "port": "F",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR8",
+        "TMR1_CH2",
+        "TMR3_CH1N"
+      ]
+    },
+    {
+      "name": "PF9",
+      "port": "F",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR9",
+        "TMR1_CH2N",
+        "TMR3_CH2"
+      ]
+    },
+    {
+      "name": "PF10",
+      "port": "F",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR10",
+        "TMR1_CH3",
+        "TMR3_CH2N"
+      ]
+    },
+    {
+      "name": "PF11",
+      "port": "F",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR11",
+        "TMR1_CH3N",
+        "TMR3_ETR"
+      ]
+    },
+    {
+      "name": "PF12",
+      "port": "F",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR12",
+        "TMR1_CH4",
+        "SSP2_FSS"
+      ]
+    },
+    {
+      "name": "PF13",
+      "port": "F",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR13",
+        "TMR1_CH4N",
+        "SSP2_CLK"
+      ]
+    },
+    {
+      "name": "PF14",
+      "port": "F",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR14",
+        "TMR1_ETR",
+        "SSP2_RXD"
+      ]
+    },
+    {
+      "name": "PF15",
+      "port": "F",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADDR15",
+        "TMR1_BLK",
+        "SSP2_TXD",
+        "C",
+        "198691",
+        "198692",
+        "198693",
+        "198694",
+        "To",
+        "Analog",
+        "PAD",
+        "PULL",
+        "UP",
+        "GFEN",
+        "EN",
+        "RX",
+        "ESD",
+        "R",
+        "PD",
+        "Port_Func10",
+        "Port_TX",
+        "Main_TX",
+        "Alter_TX",
+        "MUX",
+        "TX",
+        "Remap_TX",
+        "EBUS_OE",
+        "Port_OE",
+        "Main_OE",
+        "Alter_OE",
+        "Remap_OE",
+        "DOWN",
+        "171",
+        "-",
+        "0x400A_8000",
+        "MDR_PORTA",
+        "0x400B_0000",
+        "MDR_PORTB",
+        "B",
+        "0x400B_8000",
+        "MDR_PORTC",
+        "0x400C_0000",
+        "MDR_PORTD",
+        "D",
+        "0x400C_8000",
+        "MDR_PORTE",
+        "E",
+        "0x400E_8000",
+        "MDR_PORTF",
+        "F",
+        "0x00",
+        "RXTX150",
+        "MDR_PORTx-RXTX",
+        "004",
+        "OE150",
+        "MDR_PORTx-OE",
+        "0x08",
+        "FUNC310",
+        "MDR_PORTx-FUNC",
+        "0x0C",
+        "ANALOG150",
+        "MDR_PORTx-ANALOG",
+        "0x10",
+        "PULL310",
+        "MDR_PORTx-PULL",
+        "0x14",
+        "PD310",
+        "MDR_PORTx-PD",
+        "0x18",
+        "PWR310",
+        "MDR_PORTx-PWR",
+        "0x1C",
+        "GFEN150",
+        "MDR_PORTx-GFEN",
+        "1711",
+        "0",
+        "PORT",
+        "3116",
+        "150",
+        "1712",
+        "1",
+        "1713",
+        "312",
+        "MODEx",
+        "MODE0",
+        "10",
+        "MODE010",
+        "00",
+        "01",
+        "11",
+        "1714",
+        "EN150",
+        "1715",
+        "UP150",
+        "DOWN150",
+        "50",
+        "1716",
+        "SHM150",
+        "PD150",
+        "200",
+        "400",
+        "1717",
+        "PWR1510",
+        "PWR110",
+        "PWR010",
+        "PWRx",
+        "PWR0",
+        "100",
+        "20",
+        "1718",
+        "0x4005_8000",
+        "MDR_POWER",
+        "PVDCS",
+        "120",
+        "MDR_POWER-PVDCS",
+        "1811",
+        "INV",
+        "INVB",
+        "000",
+        "PLS",
+        "PBLS",
+        "PVD",
+        "IEPVD",
+        "IEPVBD",
+        "PVBD",
+        "3112",
+        "9",
+        "8",
+        "7",
+        "6",
+        "53",
+        "PLS20",
+        "001",
+        "22",
+        "010",
+        "24",
+        "011",
+        "26",
+        "28",
+        "101",
+        "30",
+        "110",
+        "32",
+        "111",
+        "34",
+        "2",
+        "PBLS10",
+        "18",
+        "PVDEN",
+        "0x1000_0000",
+        "256",
+        "CODE",
+        "0x1FFF_FFFF",
+        "I",
+        "0x3000_0000",
+        "DATA",
+        "0x3FFF_FFFF",
+        "S",
+        "Bus",
+        "0x5000_0000",
+        "PERIPHERAL",
+        "EXTERNAL",
+        "0x5FFF_FFFF",
+        "0x6000_0000",
+        "0xDFFF_FFFF",
+        "191",
+        "EXT_BUS_CTRL_MODE1",
+        "ENABLE1",
+        "CLOCKOUT_EN1",
+        "EBUS_CLOCK",
+        "CPOL",
+        "ADDR310"
+      ]
+    }
+  ]
+}

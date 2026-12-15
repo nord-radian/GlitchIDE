@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Glitch IDE
+GenericName=IDE для микроконтроллеров
+Comment=Нативная IDE для микроконтроллеров: сборка, прошивка, отладка
+Exec=glitch-ide %F
+Icon=glitch-ide
+Terminal=false
+Categories=Development;IDE;Electronics;
+Keywords=microcontroller;firmware;embedded;flash;
+MimeType=application/x-glitch-ide-project;
+StartupNotify=true

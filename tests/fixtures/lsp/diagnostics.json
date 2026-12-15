@@ -1,0 +1,26 @@
+{
+ "jsonrpc": "2.0",
+ "method": "textDocument/publishDiagnostics",
+ "params": {
+  "diagnostics": [
+   {
+    "code": "undeclared_var_use",
+    "message": "Use of undeclared identifier 'no_such_symbol'",
+    "range": {
+     "end": {
+      "character": 33,
+      "line": 13
+     },
+     "start": {
+      "character": 19,
+      "line": 13
+     }
+    },
+    "severity": 1,
+    "source": "clang"
+   }
+  ],
+  "uri": "file:///project/test.cpp",
+  "version": 2
+ }
+}

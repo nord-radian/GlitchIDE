@@ -1,0 +1,435 @@
+{
+  "engine": "esp-idf",
+  "vendor": "Espressif",
+  "sdk": {
+    "kind": "git",
+    "url": "https://github.com/espressif/esp-idf.git",
+    "rev": "master",
+    "commit": "c5e77756710dae3ffa794b3c55698470e3c7d686",
+    "root": ".",
+    "submodules": [
+      "components/bootloader/subproject/components/micro-ecc/micro-ecc",
+      "components/heap/tlsf"
+    ]
+  },
+  "sources": [
+    "src/**/*.c",
+    "src/**/*.cpp",
+    "src/**/*.S"
+  ],
+  "arch_flags": [],
+  "defines": [],
+  "c_flags": [],
+  "include_dirs": [],
+  "link_flags": [],
+  "app_main": "src/main.c",
+  "profiles": {
+    "debug": {
+      "opt": "-Og -g"
+    },
+    "release": {
+      "opt": "-Os"
+    }
+  },
+  "outputs": [
+    "elf",
+    "bin"
+  ],
+  "status": "built by the IDE (own ESP-IDF pipeline), not flashed",
+  "idf_arch_flags": [
+    "-march=rv32imc_zicsr_zifencei",
+    "-mabi=ilp32"
+  ],
+  "id": "esp32c3",
+  "idf_target": "esp32c3",
+  "ld_dir": "esp32c3",
+  "soc_dir": "esp32c3",
+  "efuse_target": "esp32c3",
+  "family": "ESP32-C3",
+  "mcu": "ESP32-C3",
+  "core": "riscv",
+  "toolchain": {
+    "prefix": "riscv32-esp-elf-",
+    "tool": "riscv32-esp-elf",
+    "std": "gnu23",
+    "download": {
+      "linux": {
+        "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-16.2.0_20261109/riscv32-esp-elf-16.2.0_20261109-x86_64-linux-gnu.tar.xz",
+        "archive": ".tar.xz"
+      },
+      "windows": {
+        "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-16.2.0_20261109/riscv32-esp-elf-16.2.0_20261109-x86_64-w64-mingw32.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "linker_script": "components/esp_system/ld/esp32c3/sections.ld.in",
+  "template": "esp32",
+  "memory": {
+    "FLASH": {
+      "origin": "0x3C000020",
+      "length": "0x800000"
+    },
+    "RAM": {
+      "origin": "0x3FC80000",
+      "length": "0x50000"
+    }
+  },
+  "esptool": {
+    "baud": 460800,
+    "flash_mode": "dio",
+    "offset": "0x10000"
+  },
+  "rom_ld": [
+    "esp32c3.rom.api.ld",
+    "esp32c3.rom.ld",
+    "esp32c3.rom.libgcc.ld",
+    "esp32c3.rom.libc.ld",
+    "esp32c3.rom.newlib.ld",
+    "esp32c3.rom.version.ld",
+    "esp32c3.rom.eco3.ld"
+  ],
+  "pins": [
+    {
+      "name": "GPIO0",
+      "port": "",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC1",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO1",
+      "port": "",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC1",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO2",
+      "port": "",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC1",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "STRAP"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "port": "",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC1",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "port": "",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC1",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO5",
+      "port": "",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC2",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO6",
+      "port": "",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO7",
+      "port": "",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO8",
+      "port": "",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "STRAP"
+      ]
+    },
+    {
+      "name": "GPIO9",
+      "port": "",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "STRAP"
+      ]
+    },
+    {
+      "name": "GPIO10",
+      "port": "",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO11",
+      "port": "",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO12",
+      "port": "",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO13",
+      "port": "",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "port": "",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO15",
+      "port": "",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO16",
+      "port": "",
+      "index": 16,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "port": "",
+      "index": 17,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "port": "",
+      "index": 18,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "USB_D-",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "port": "",
+      "index": 19,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "USB_D+",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO20",
+      "port": "",
+      "index": 20,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    },
+    {
+      "name": "GPIO21",
+      "port": "",
+      "index": 21,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S"
+      ]
+    }
+  ]
+}

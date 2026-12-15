@@ -1,0 +1,40 @@
+=thread-group-added,id="i1"
+~"Reading symbols from debug/blink.elf...\n"
+(gdb) 
+~"GNU gdb (Arm GNU Toolchain 15.2.Rel1 (Build arm-15.86)) 16.3.90.20250906-git\n"
+~"Copyright (C) 2024 Free Software Foundation, Inc.\n"
+~"License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law."
+~"\nType \""
+~"show copying\" and \"show warranty\" for details.\n"
+~"This GDB was configured as \"--host=x86_64-pc-linux-gnu --target=arm-none-eabi\".\n"
+~"Type \"show configuration\" for configuration details.\n"
+~"For bug reporting instructions, please see:\n"
+~"<https://gitlab.arm.com/tooling/gnu-devtools-for-arm/-/issues/>.\n"
+~"Find the GDB manual and other documentation resources online at:\n    <"
+~"http://www.gnu.org/software/gdb/documentation/>.\n\n"
+~"For help, type \"help\".\n"
+~"Type \"apropos word\" to search for commands related to \"word\".\n"
+1^done
+(gdb) 
+2^done,features=["frozen-varobjs","pending-breakpoints","thread-info","data-read-memory-bytes","breakpoint-notifications","ada-task-info","language-option","info-gdb-mi-command","undefined-command-error-code","exec-run-start-option","data-disassemble-a-option","simple-values-ref-types"]
+(gdb) 
+&"No compiled code for line 12 in file \"blink.c\".\n"
+3^done,bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="<PENDING>",pending="blink.c:12",times="0",original-location="blink.c:12"}
+(gdb) 
+4^error,msg="No registers."
+(gdb) 
+5^done,value="4"
+(gdb) 
+~"Num     Type           Disp Enb Address    What\n"
+~"1       breakpoint     keep y   <PENDING>  blink.c:12\n"
+6^done
+(gdb) 
+7^done,bkpt={number="2",type="breakpoint",disp="keep",enabled="y",addr="0x0800003a",func="main",file="blink.c",fullname="/workspace/GlitchIDE/tests/fixtures/debug/blink.c",line="10",thread-groups=["i1"],cond="total > 3",times="0",original-location="blink.c:9"}
+(gdb) 
+8^done,BreakpointTable={nr_rows="2",nr_cols="6",hdr=[{width="7",alignment="-1",col_name="number",colhdr="Num"},{width="14",alignment="-1",col_name="type",colhdr="Type"},{width="4",alignment="-1",col_name="disp",colhdr="Disp"},{width="3",alignment="-1",col_name="enabled",colhdr="Enb"},{width="10",alignment="-1",col_name="addr",colhdr="Address"},{width="40",alignment="2",col_name="what",colhdr="What"}],body=[bkpt={number="1",type="breakpoint",disp="keep",enabled="y",addr="<PENDING>",pending="blink.c:12",times="0",original-location="blink.c:12"},bkpt={number="2",type="breakpoint",disp="keep",enabled="y",addr="0x0800003a",func="main",file="blink.c",fullname="/workspace/GlitchIDE/tests/fixtures/debug/blink.c",line="10",thread-groups=["i1"],cond="total > 3",times="0",original-location="blink.c:9"}]}
+(gdb) 
+9^done
+(gdb) 
+10^error,msg="could not connect: Connection timed out."
+(gdb) 
+11^exit

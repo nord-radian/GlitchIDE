@@ -1,0 +1,1389 @@
+{
+  "id": "niiet-k1921vk01t",
+  "vendor": "NIIET",
+  "family": "K1921VK",
+  "mcu": "K1921VK01T",
+  "core": "cortex-m4f",
+  "provenance": "NIIET k1921vkx_sdk (gitflic.ru/project/niiet/k1921vkx_sdk, templates/k1921vk01t-bare, platform/Device/NIIET/K1921VK01T). Specs from SDK: Cortex-M4F (core_cm4.h), 1 MB Flash, 192 KB RAM (ld).",
+  "toolchain": {
+    "prefix": "arm-none-eabi-",
+    "tool": "arm-none-eabi-gcc",
+    "std": "gnu99",
+    "download": {
+      "linux": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
+        "archive": ".tar.xz"
+      },
+      "windows": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [
+    "-mcpu=cortex-m4",
+    "-mthumb",
+    "-mfloat-abi=hard",
+    "-mfpu=fpv4-sp-d16",
+    "-mlong-calls"
+  ],
+  "defines": [
+    "K1921VK01T",
+    "OSECLK_VAL=12000000",
+    "SYSCLK_PLL",
+    "CKO_NONE",
+    "RETARGET",
+    "RETARGET_USE_UART"
+  ],
+  "c_flags": [
+    "-Wextra",
+    "-fno-builtin"
+  ],
+  "include_dirs": [
+    ".",
+    "app",
+    "platform/CMSIS/Core/Include",
+    "platform/Device/NIIET/K1921VK01T/Include",
+    "platform/retarget/Template/K1921VK01T"
+  ],
+  "sources": [
+    "app/*.c",
+    "platform/Device/NIIET/K1921VK01T/Source/*.c",
+    "platform/Device/NIIET/K1921VK01T/Source/GCC/startup_K1921VK01T.S",
+    "platform/retarget/Template/K1921VK01T/*.c",
+    "platform/retarget/retarget.c"
+  ],
+  "linker_script": "platform/Device/NIIET/K1921VK01T/Source/GCC/K1921VK01T.ld",
+  "link_flags": [
+    "--specs=nosys.specs",
+    "--specs=nano.specs",
+    "-Wl,--print-memory-usage"
+  ],
+  "profiles": {
+    "debug": {
+      "opt": "-Og -g -DDEBUG"
+    },
+    "release": {
+      "opt": "-O2"
+    }
+  },
+  "outputs": [
+    "elf",
+    "hex",
+    "bin"
+  ],
+  "svd": "tools/svd/K1921VK01T.svd",
+  "debug_probe": [
+    "openocd"
+  ],
+  "status": "built by the IDE (GCC), not flashed",
+  "app_main": "app/main.c",
+  "sdk": {
+    "kind": "git",
+    "url": "https://gitflic.ru/project/niiet/k1921vkx_sdk.git",
+    "rev": "1.7.0",
+    "root": "templates/k1921vk01t-bare"
+  },
+  "memory": {
+    "BOOTFLASH": {
+      "origin": "0x00000000",
+      "length": "0x00100000"
+    },
+    "RAM": {
+      "origin": "0x20000000",
+      "length": "0x00030000"
+    }
+  },
+  "openocd": {
+    "interface": "interface/stlink.cfg",
+    "target": "target/k1921vk035.cfg",
+    "transport": "hla_swd"
+  },
+  "flash": {
+    "offset": "0x00000000"
+  },
+  "template": "k1921vk01t",
+  "pins": [
+    {
+      "name": "A0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CLK_USB",
+        "SPI_FSS2",
+        "MEM_DATA12"
+      ]
+    },
+    {
+      "name": "A1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_TXD0",
+        "PWM_B8",
+        "CMP_C3+"
+      ]
+    },
+    {
+      "name": "A2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_TZ2",
+        "SPI_TXD1",
+        "MEM_OE0#"
+      ]
+    },
+    {
+      "name": "A3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_TXD1",
+        "PWM_A6",
+        "MEM_OE1#",
+        "CMP_C2+"
+      ]
+    },
+    {
+      "name": "A4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_RXD1",
+        "PWM_B6"
+      ]
+    },
+    {
+      "name": "A5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_FSS0",
+        "PWM_A7",
+        "CMP_C1+"
+      ]
+    },
+    {
+      "name": "A6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_CLK0",
+        "PWM_B7"
+      ]
+    },
+    {
+      "name": "A7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI_RXD0",
+        "PWM_A8",
+        "CMP_DACSUP"
+      ]
+    },
+    {
+      "name": "A8",
+      "port": "A",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR0",
+        "MII_TXCLK",
+        "PWM_TZ0"
+      ]
+    },
+    {
+      "name": "A9",
+      "port": "A",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR1",
+        "MII_TXD0",
+        "PWM_TZ1"
+      ]
+    },
+    {
+      "name": "A10",
+      "port": "A",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR2",
+        "MII_TXD1",
+        "PWM_B0"
+      ]
+    },
+    {
+      "name": "A11",
+      "port": "A",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR3",
+        "MII_TXD2",
+        "PWM_B1"
+      ]
+    },
+    {
+      "name": "A12",
+      "port": "A",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR4",
+        "MII_TXD3",
+        "PWM_B2"
+      ]
+    },
+    {
+      "name": "A13",
+      "port": "A",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR5",
+        "MII_TX_EN",
+        "PWM_B3"
+      ]
+    },
+    {
+      "name": "A14",
+      "port": "A",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR6",
+        "MII_TX_ER",
+        "PWM_B4"
+      ]
+    },
+    {
+      "name": "A15",
+      "port": "A",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR7",
+        "MII_CRS",
+        "PWM_B5"
+      ]
+    },
+    {
+      "name": "B0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TDI",
+        "SPI_FSS1",
+        "MEM_WE#"
+      ]
+    },
+    {
+      "name": "B1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TMS/",
+        "SPI_CLK1",
+        "MEM_CE0#"
+      ]
+    },
+    {
+      "name": "B2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TCK/",
+        "SPI_RXD1",
+        "MEM_CE1#"
+      ]
+    },
+    {
+      "name": "B3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TXCLK",
+        "CAN_TX0",
+        "MEM_ADDR0"
+      ]
+    },
+    {
+      "name": "B4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR8",
+        "MII_COL",
+        "PWM_B6"
+      ]
+    },
+    {
+      "name": "B5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR9",
+        "MII_MDC",
+        "PWM_A7"
+      ]
+    },
+    {
+      "name": "B6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR10",
+        "MII_MDIO",
+        "PWM_B7"
+      ]
+    },
+    {
+      "name": "B7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR11",
+        "MII_RXCLK",
+        "PWM_A8"
+      ]
+    },
+    {
+      "name": "B8",
+      "port": "B",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR12",
+        "MII_RXD0",
+        "PWM_B8"
+      ]
+    },
+    {
+      "name": "B9",
+      "port": "B",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR13",
+        "MII_RXD1",
+        "PWM_SYNCI"
+      ]
+    },
+    {
+      "name": "B10",
+      "port": "B",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR14",
+        "MII_RXD2",
+        "CMP_OUT0"
+      ]
+    },
+    {
+      "name": "B11",
+      "port": "B",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR15",
+        "MII_RXD3",
+        "CMP_OUT1"
+      ]
+    },
+    {
+      "name": "B12",
+      "port": "B",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR16",
+        "MII_RX_DV",
+        "CMP_OUT2"
+      ]
+    },
+    {
+      "name": "B13",
+      "port": "B",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR17",
+        "MII_RX_ER",
+        "SPI_FSS2"
+      ]
+    },
+    {
+      "name": "B14",
+      "port": "B",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_ADDR18",
+        "CAN_TX0",
+        "SPI_CLK2"
+      ]
+    },
+    {
+      "name": "B15",
+      "port": "B",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA0",
+        "CAN_RX0",
+        "SPI_RXD2"
+      ]
+    },
+    {
+      "name": "C0",
+      "port": "C",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TXD0",
+        "MEM_ADDR1"
+      ]
+    },
+    {
+      "name": "C1",
+      "port": "C",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TXD1",
+        "CAN_TX1",
+        "MEM_ADDR2"
+      ]
+    },
+    {
+      "name": "C2",
+      "port": "C",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TXD2",
+        "CAN_RX1",
+        "MEM_ADDR3"
+      ]
+    },
+    {
+      "name": "C3",
+      "port": "C",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TXD3",
+        "UART_TXD0",
+        "MEM_ADDR4"
+      ]
+    },
+    {
+      "name": "C4",
+      "port": "C",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TX_EN",
+        "UART_RXD0",
+        "MEM_ADDR5"
+      ]
+    },
+    {
+      "name": "C5",
+      "port": "C",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_TX_ER",
+        "UART_TXD2",
+        "MEM_ADDR6"
+      ]
+    },
+    {
+      "name": "C6",
+      "port": "C",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA1",
+        "UART_RXD1",
+        "SPI_TXD2"
+      ]
+    },
+    {
+      "name": "C7",
+      "port": "C",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA2",
+        "UART_TXD1",
+        "PWM_TZ2"
+      ]
+    },
+    {
+      "name": "C8",
+      "port": "C",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA3",
+        "SPI_FSS0",
+        "PWM_TZ4"
+      ]
+    },
+    {
+      "name": "C9",
+      "port": "C",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA4",
+        "SPI_CLK0",
+        "PWM_TZ5"
+      ]
+    },
+    {
+      "name": "C10",
+      "port": "C",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA5",
+        "SPI_RXD0",
+        "MII_TXCLK"
+      ]
+    },
+    {
+      "name": "C11",
+      "port": "C",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA6",
+        "SPI_TXD0",
+        "MII_TXD0"
+      ]
+    },
+    {
+      "name": "C12",
+      "port": "C",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA7",
+        "TIMER_IN0",
+        "MII_TXD1"
+      ]
+    },
+    {
+      "name": "C13",
+      "port": "C",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA8",
+        "TIMER_IN1",
+        "MII_TXD2"
+      ]
+    },
+    {
+      "name": "C14",
+      "port": "C",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA9",
+        "TIMER_IN2",
+        "MII_TXD3"
+      ]
+    },
+    {
+      "name": "C15",
+      "port": "C",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA10",
+        "NMI",
+        "MII_TX_EN"
+      ]
+    },
+    {
+      "name": "D0",
+      "port": "D",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_CRS",
+        "UART_RXD2",
+        "MEM_ADDR7"
+      ]
+    },
+    {
+      "name": "D1",
+      "port": "D",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_COL",
+        "UART_RXD3",
+        "MEM_ADDR8"
+      ]
+    },
+    {
+      "name": "D2",
+      "port": "D",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_MDC",
+        "UART_TXD3",
+        "MEM_ADDR9"
+      ]
+    },
+    {
+      "name": "D3",
+      "port": "D",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "D4",
+      "port": "D",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "D5",
+      "port": "D",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "D6",
+      "port": "D",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "D7",
+      "port": "D",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_RXD2",
+        "MEM_DATA1"
+      ]
+    },
+    {
+      "name": "D8",
+      "port": "D",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_RXD3",
+        "MEM_DATA2"
+      ]
+    },
+    {
+      "name": "D9",
+      "port": "D",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_RX_DV",
+        "SCL1",
+        "MEM_DATA3"
+      ]
+    },
+    {
+      "name": "D10",
+      "port": "D",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MII_RX_ER",
+        "SDA1",
+        "MEM_DATA4"
+      ]
+    },
+    {
+      "name": "D11",
+      "port": "D",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_TXD0",
+        "CAN_TX0",
+        "CMP_OUT0"
+      ]
+    },
+    {
+      "name": "D12",
+      "port": "D",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA11",
+        "UART_TXD2",
+        "MII_TX_ER"
+      ]
+    },
+    {
+      "name": "D13",
+      "port": "D",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA12",
+        "MII_CRS"
+      ]
+    },
+    {
+      "name": "D14",
+      "port": "D",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA13",
+        "MII_COL"
+      ]
+    },
+    {
+      "name": "D15",
+      "port": "D",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_DATA14",
+        "MII_MDC"
+      ]
+    },
+    {
+      "name": "E0",
+      "port": "E",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_RXD0",
+        "SCL0",
+        "CMP_OUT1"
+      ]
+    },
+    {
+      "name": "E1",
+      "port": "E",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "JTAG_TRST",
+        "SDA0",
+        "UART_TXD2"
+      ]
+    },
+    {
+      "name": "E2",
+      "port": "E",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN_RX0",
+        "PWM_B5",
+        "MEM_DATA6"
+      ]
+    },
+    {
+      "name": "E3",
+      "port": "E",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "NMI",
+        "UART_RTS0",
+        "MEM_DATA7"
+      ]
+    },
+    {
+      "name": "E4",
+      "port": "E",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QEP_A/XCLK0",
+        "CAP_PWM0",
+        "TIMER_IN0"
+      ]
+    },
+    {
+      "name": "E5",
+      "port": "E",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QEP_B/XDIR0",
+        "CAP_PWM1",
+        "MEM_LB#"
+      ]
+    },
+    {
+      "name": "E6",
+      "port": "E",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E7",
+      "port": "E",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E8",
+      "port": "E",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E9",
+      "port": "E",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E10",
+      "port": "E",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E11",
+      "port": "E",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E12",
+      "port": "E",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E13",
+      "port": "E",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E14",
+      "port": "E",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "E15",
+      "port": "E",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F0",
+      "port": "F",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_B0",
+        "UART_DSR0",
+        "SPI_TXD1"
+      ]
+    },
+    {
+      "name": "F1",
+      "port": "F",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CMP_OUT1"
+      ]
+    },
+    {
+      "name": "F2",
+      "port": "F",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F3",
+      "port": "F",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F4",
+      "port": "F",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F5",
+      "port": "F",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F6",
+      "port": "F",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F7",
+      "port": "F",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F8",
+      "port": "F",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "F9",
+      "port": "F",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "MEM_UB#",
+        "UART_CTS2",
+        "MII_RX_ER"
+      ]
+    },
+    {
+      "name": "F10",
+      "port": "F",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_TXD2",
+        "UART_CTS1"
+      ]
+    },
+    {
+      "name": "F11",
+      "port": "F",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_RXD2",
+        "UART_DCD1"
+      ]
+    },
+    {
+      "name": "F12",
+      "port": "F",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_TXD3",
+        "UART_RI2",
+        "UART_DSR1"
+      ]
+    },
+    {
+      "name": "F13",
+      "port": "F",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART_RXD3",
+        "UART_DTR2",
+        "UART_RI1"
+      ]
+    },
+    {
+      "name": "F14",
+      "port": "F",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN_TX1",
+        "UART_RTS2",
+        "UART_DTR1"
+      ]
+    },
+    {
+      "name": "F15",
+      "port": "F",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN_RX1",
+        "UART_DCD2",
+        "UART_RTS1"
+      ]
+    },
+    {
+      "name": "G0",
+      "port": "G",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SDA0",
+        "PWM_B7",
+        "CAN_TX0"
+      ]
+    },
+    {
+      "name": "G1",
+      "port": "G",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CMP_OUT0",
+        "PWM_A8",
+        "QEP_S0"
+      ]
+    },
+    {
+      "name": "G2",
+      "port": "G",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_A0",
+        "UART_DCD0",
+        "SPI_RXD1"
+      ]
+    },
+    {
+      "name": "G3",
+      "port": "G",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_A1",
+        "SPI_FSS3",
+        "CAN_TX1"
+      ]
+    },
+    {
+      "name": "G4",
+      "port": "G",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_A2",
+        "SPI_RXD3",
+        "UART_TXD2"
+      ]
+    },
+    {
+      "name": "G5",
+      "port": "G",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_A3",
+        "SPI_CLK2",
+        "MEM_DATA13"
+      ]
+    },
+    {
+      "name": "G6",
+      "port": "G",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_A4",
+        "SPI_TXD2",
+        "MEM_DATA15"
+      ]
+    },
+    {
+      "name": "G7",
+      "port": "G",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN_TX0",
+        "PWM_A5",
+        "MEM_DATA5"
+      ]
+    },
+    {
+      "name": "G8",
+      "port": "G",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TIMER_IN1",
+        "UART_DSR2",
+        "CAN_RX1"
+      ]
+    },
+    {
+      "name": "G9",
+      "port": "G",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_SYNCI",
+        "QEP_S1",
+        "UART_RTS3"
+      ]
+    },
+    {
+      "name": "G10",
+      "port": "G",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAP_PWM3",
+        "QEP_A/XCLK1"
+      ]
+    },
+    {
+      "name": "G11",
+      "port": "G",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAP_PWM4",
+        "QEP_B/XDIR1",
+        "TIMER_IN1"
+      ]
+    },
+    {
+      "name": "G12",
+      "port": "G",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAP_PWM5",
+        "QEP_I1",
+        "TIMER_IN2"
+      ]
+    },
+    {
+      "name": "G13",
+      "port": "G",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_TZ0",
+        "PWM_B4",
+        "PWM_TZ1",
+        "PWM_A6",
+        "PWM_TZ2",
+        "PWM_B6"
+      ]
+    },
+    {
+      "name": "H5",
+      "port": "H",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_B6",
+        "UART_DSR3"
+      ]
+    },
+    {
+      "name": "H6",
+      "port": "H",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_A7",
+        "UART_RI3"
+      ]
+    },
+    {
+      "name": "H7",
+      "port": "H",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM_B7",
+        "UART_DTR3"
+      ]
+    }
+  ]
+}

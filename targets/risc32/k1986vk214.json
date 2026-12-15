@@ -1,0 +1,514 @@
+{
+  "id": "milandr-k1986vk214",
+  "vendor": "Milandr",
+  "family": "K1986VK2x4",
+  "mcu": "K1986VK214 (MDR32F23QI)",
+  "core": "milandr-risc32",
+  "status": "catalog only (32-bit RISC core per product page; memory map not fully confirmed; IDE build not integrated)",
+  "provenance": "Milandr product page https://ic.milandr.ru/products/mikrokontrollery_i_protsessory/32_razryadnye_mikrokontrollery/k1986vk214/ (32-bit RISC core, 36 MHz, 1-phase energy meter MCU).",
+  "pins": [
+    {
+      "name": "PA0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S0",
+        "TMR0_CH1"
+      ]
+    },
+    {
+      "name": "PA1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S1",
+        "TMR0_CH1N"
+      ]
+    },
+    {
+      "name": "PA2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S2"
+      ]
+    },
+    {
+      "name": "PA3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S3"
+      ]
+    },
+    {
+      "name": "PA4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S4"
+      ]
+    },
+    {
+      "name": "PA5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S5"
+      ]
+    },
+    {
+      "name": "PA6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S6"
+      ]
+    },
+    {
+      "name": "PA7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S7"
+      ]
+    },
+    {
+      "name": "PA8",
+      "port": "A",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S8",
+        "TMR0_ETR"
+      ]
+    },
+    {
+      "name": "PA9",
+      "port": "A",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S9",
+        "TMR0_BRK"
+      ]
+    },
+    {
+      "name": "PA10",
+      "port": "A",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S10"
+      ]
+    },
+    {
+      "name": "PA11",
+      "port": "A",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S11"
+      ]
+    },
+    {
+      "name": "PA12",
+      "port": "A",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S12"
+      ]
+    },
+    {
+      "name": "PA13",
+      "port": "A",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S13"
+      ]
+    },
+    {
+      "name": "PA14",
+      "port": "A",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S14"
+      ]
+    },
+    {
+      "name": "PA15",
+      "port": "A",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S15"
+      ]
+    },
+    {
+      "name": "PB0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART0_TXD"
+      ]
+    },
+    {
+      "name": "PB1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART0_RXD"
+      ]
+    },
+    {
+      "name": "PB2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SWCLKTCK",
+        "nSIROUT0"
+      ]
+    },
+    {
+      "name": "PB3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SWDIO",
+        "nSIRIN0"
+      ]
+    },
+    {
+      "name": "PB4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "OSC_IN32",
+        "nUART0DTR"
+      ]
+    },
+    {
+      "name": "PB5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "OSC_OUT32",
+        "nUART0RTS"
+      ]
+    },
+    {
+      "name": "PB6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "210",
+        "nUART0RI"
+      ],
+      "adc_channel": 7
+    },
+    {
+      "name": "PB7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "nUART0DCD"
+      ],
+      "adc_channel": 6
+    },
+    {
+      "name": "PB8",
+      "port": "B",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "nUART0DSR"
+      ],
+      "adc_channel": 5
+    },
+    {
+      "name": "PB9",
+      "port": "B",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "nUART0CTS"
+      ],
+      "adc_channel": 4
+    },
+    {
+      "name": "PB10",
+      "port": "B",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S16"
+      ]
+    },
+    {
+      "name": "PB11",
+      "port": "B",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S17"
+      ]
+    },
+    {
+      "name": "PB12",
+      "port": "B",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S18"
+      ]
+    },
+    {
+      "name": "PB13",
+      "port": "B",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S19"
+      ]
+    },
+    {
+      "name": "PB14",
+      "port": "B",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S20"
+      ]
+    },
+    {
+      "name": "PC0",
+      "port": "C",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART1_TXD"
+      ]
+    },
+    {
+      "name": "PC1",
+      "port": "C",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "UART1_RXD"
+      ],
+      "adc_channel": 3
+    },
+    {
+      "name": "PC2",
+      "port": "C",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH1"
+      ],
+      "adc_channel": 2
+    },
+    {
+      "name": "PC3",
+      "port": "C",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TMR1_CH1N"
+      ],
+      "adc_channel": 1
+    },
+    {
+      "name": "PC4",
+      "port": "C",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC"
+      ],
+      "adc_channel": 0
+    },
+    {
+      "name": "PC5",
+      "port": "C",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S21",
+        "TMR1_ETR"
+      ]
+    },
+    {
+      "name": "PC6",
+      "port": "C",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S22",
+        "TMR1_BRK"
+      ]
+    },
+    {
+      "name": "PC7",
+      "port": "C",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S23",
+        "EXT_INT0"
+      ]
+    },
+    {
+      "name": "PC8",
+      "port": "C",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S24",
+        "EXT_INT1"
+      ]
+    },
+    {
+      "name": "PC9",
+      "port": "C",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S25",
+        "EXT_INT2"
+      ]
+    },
+    {
+      "name": "PC10",
+      "port": "C",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S26",
+        "SSP_FSS"
+      ]
+    },
+    {
+      "name": "PC11",
+      "port": "C",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S27",
+        "SSP_CLK"
+      ]
+    },
+    {
+      "name": "PC12",
+      "port": "C",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S28",
+        "SSP_RXD"
+      ]
+    },
+    {
+      "name": "PC13",
+      "port": "C",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "LCD_S29",
+        "SSP_TXD"
+      ]
+    },
+    {
+      "name": "PC14",
+      "port": "C",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SCL"
+      ]
+    },
+    {
+      "name": "PC15",
+      "port": "C",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SDA"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "id": "avr-attiny84a",
+  "template": "avr",
+  "vendor": "Microchip/Atmel",
+  "family": "ATtiny",
+  "mcu": "ATtiny84A",
+  "core": "AVR",
+  "toolchain": {
+    "prefix": "avr-",
+    "tool": "avr-gcc",
+    "std": "gnu11",
+    "download": {
+      "linux": {
+        "url": "https://github.com/ZakKemble/avr-gcc-build/releases/download/v16.1.0-1/avr-gcc-16.1.0-x64-linux.tar.bz2",
+        "archive": ".tar.bz2"
+      },
+      "windows": {
+        "url": "https://github.com/ZakKemble/avr-gcc-build/releases/download/v16.1.0-1/avr-gcc-16.1.0-x64-windows.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [
+    "-mmcu=attiny84a"
+  ],
+  "defines": [
+    "F_CPU=16000000UL"
+  ],
+  "c_flags": [
+    "-Wextra",
+    "-fno-builtin"
+  ],
+  "include_dirs": [],
+  "sources": [],
+  "link_flags": [
+    "-mmcu=attiny84a"
+  ],
+  "linker_script": "",
+  "app_main": "",
+  "profiles": {
+    "release": {
+      "opt": "-Os"
+    }
+  },
+  "memory": {
+    "FLASH": {
+      "origin": "0x0000",
+      "length": "0x2000"
+    },
+    "RAM": {
+      "origin": "0x800060",
+      "length": "0x200"
+    }
+  },
+  "avrdude": {
+    "programmer": "arduino",
+    "part": "t84",
+    "baud": 115200
+  },
+  "pins": [
+    {
+      "name": "PA0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "AREF"
+      ],
+      "adc_channel": 0
+    },
+    {
+      "name": "PA1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "AIN0"
+      ],
+      "adc_channel": 1
+    },
+    {
+      "name": "PA2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "AIN1"
+      ],
+      "adc_channel": 2
+    },
+    {
+      "name": "PA3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT"
+      ],
+      "adc_channel": 3
+    },
+    {
+      "name": "PA4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "SCL",
+        "T1"
+      ],
+      "adc_channel": 4
+    },
+    {
+      "name": "PA5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "MISO",
+        "OC1B"
+      ],
+      "adc_channel": 5
+    },
+    {
+      "name": "PA6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "MOSI",
+        "OC1A",
+        "SDA"
+      ],
+      "adc_channel": 6
+    },
+    {
+      "name": "PA7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "PCINT",
+        "SCK",
+        "OC0B"
+      ],
+      "adc_channel": 7
+    },
+    {
+      "name": "PB0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT",
+        "XTAL1",
+        "CLKI"
+      ]
+    },
+    {
+      "name": "PB1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT",
+        "XTAL2"
+      ]
+    },
+    {
+      "name": "PB2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT",
+        "INT0",
+        "OC0A"
+      ]
+    },
+    {
+      "name": "PB3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT",
+        "RESET"
+      ]
+    }
+  ]
+}

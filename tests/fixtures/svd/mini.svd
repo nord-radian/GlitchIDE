@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal SVD for core-test: device defaults, derivedFrom (also to a later peripheral), dim, cluster, field forms. -->
+<device schemaVersion="1.1" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance" xs:noNamespaceSchemaLocation="CMSIS-SVD.xsd">
+  <vendor>TestVendor</vendor>
+  <name>MINI</name>
+  <size>32</size>
+  <access>read-write</access>
+  <resetValue>0x00000000</resetValue>
+  <resetMask>0xFFFFFFFF</resetMask>
+  <peripherals>
+    <!-- derived from TIM, which is declared after this element -->
+    <peripheral derivedFrom="TIM">
+      <name>TIM2</name>
+      <baseAddress>0x40001000</baseAddress>
+      <registers>
+        <register>
+          <name>SR</name>
+          <addressOffset>0x04</addressOffset>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>FLAG</name>
+              <bitRange>[0:0]</bitRange>
+            </field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+    <peripheral derivedFrom="TIM2">
+      <name>TIM3</name>
+      <baseAddress>0x40002000</baseAddress>
+    </peripheral>
+    <peripheral>
+      <name>TIM</name>
+      <description>Timer &amp; counter</description>
+      <groupName>TIMER</groupName>
+      <baseAddress>0x40000000</baseAddress>
+      <registers>
+        <register>
+          <name>CR</name>
+          <addressOffset>0x00</addressOffset>
+          <resetValue>0x00000001</resetValue>
+          <fields>
+            <field>
+              <name>EN</name>
+              <bitRange>[0:0]</bitRange>
+            </field>
+            <field>
+              <name>MODE</name>
+              <bitRange>[3:1]</bitRange>
+              <access>read-only</access>
+            </field>
+            <field>
+              <name>PSC</name>
+              <bitOffset>8</bitOffset>
+              <bitWidth>8</bitWidth>
+            </field>
+            <field>
+              <name>DIV</name>
+              <lsb>16</lsb>
+              <msb>19</msb>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>SR</name>
+          <addressOffset>0x04</addressOffset>
+          <access>read-only</access>
+          <resetValue>0x0</resetValue>
+        </register>
+        <register>
+          <name>ISR%s</name>
+          <dim>2</dim>
+          <dimIncrement>4</dimIncrement>
+          <dimIndex>0-1</dimIndex>
+          <addressOffset>0x08</addressOffset>
+        </register>
+        <!-- two channels, each with a 16-bit data register -->
+        <cluster>
+          <dim>2</dim>
+          <dimIncrement>0x10</dimIncrement>
+          <dimIndex>0,1</dimIndex>
+          <name>CH[%s]</name>
+          <addressOffset>0x20</addressOffset>
+          <register>
+            <name>DATA</name>
+            <addressOffset>0x0</addressOffset>
+            <size>16</size>
+          </register>
+        </cluster>
+      </registers>
+    </peripheral>
+  </peripherals>
+</device>
