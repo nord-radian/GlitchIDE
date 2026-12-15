@@ -334,6 +334,18 @@ bool App::init() {
         std::fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError());
         return false;
     }
+    auto logo_path = fs::u8path(opts_.repo) / "glitch-ide.png";
+    std::error_code logo_error;
+    if (!fs::is_regular_file(logo_path, logo_error))
+        logo_path = fs::u8path(opts_.repo) / "packaging/glitch-ide.png";
+    if (SDL_Surface* logo = SDL_LoadPNG(logo_path.u8string().c_str())) {
+        SDL_SetWindowIcon(window_, logo);
+        // The renderer owns the texture until shutdown.
+        if (auto* texture = SDL_CreateTextureFromSurface(renderer_, logo)) {
+            SDL_SetPointerProperty(SDL_GetRendererProperties(renderer_), "glitch.logo", texture);
+        }
+        SDL_DestroySurface(logo);
+    }
     SDL_SetRenderVSync(renderer_, 1);
     SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
     cursor_h_ = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_EW_RESIZE);
@@ -3297,7 +3309,14 @@ void App::draw_titlebar() {
     using ui::Icon;
     ui::fill_rect(ui_, layout_.title, pal.panel_bg);
     ui::fill_rect(ui_, {0, 0, float(width_), kTitleH}, light_ ? pal.button_bg : SDL_Color{9,10,18,255});
-    ui::icon(ui_, Icon::Mark, 11, 9, pal.accent);
+    auto* logo = static_cast<SDL_Texture*>(SDL_GetPointerProperty(
+        SDL_GetRendererProperties(renderer_), "glitch.logo", nullptr));
+    if (logo) {
+        const SDL_FRect dst{6, 4, 26, 26};
+        SDL_RenderTexture(renderer_, logo, nullptr, &dst);
+    } else {
+        ui::icon(ui_, Icon::Mark, 11, 9, pal.accent);
+    }
     ui::separator(ui_, {0, layout_.title.h - 1, float(width_), 1});
     for (const auto& r : {layout_.chip, layout_.build, layout_.run, layout_.monitor, layout_.theme})
         ui::separator(ui_, {r.x - 6, r.y + 4, 1, 20});

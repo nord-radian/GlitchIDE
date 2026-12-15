@@ -5,7 +5,7 @@ project(
   default_options: ['c_std=gnu11', 'cpp_std=c++17', 'warning_level=2'],
 )
 
-sdl3 = dependency('sdl3')
+sdl3 = dependency('sdl3', version: '>=3.4.0')
 sdl3_ttf = dependency('sdl3-ttf')
 
 # Third-party code: its warnings are not ours to fix.
@@ -198,9 +198,18 @@ executable(
   include_directories: inc,
 )
 
+app_resources = []
+if host_machine.system() == 'windows'
+  app_resources = import('windows').compile_resources('packaging/windows/icon.rc',
+    include_directories: include_directories('packaging/windows'),
+    depend_files: files('packaging/windows/glitch-ide.ico'))
+endif
+install_data('packaging/glitch-ide.png', install_dir: get_option('datadir') / 'glitch-ide')
+
 ide_exe = executable(
   'glitch-ide',
   'src/main.cpp',
+  app_resources,
   app_sources,
   vendored,
   link_with: miniz,

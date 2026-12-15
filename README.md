@@ -1,3 +1,5 @@
+<img src="packaging/linux/glitch-ide.svg" width="88" alt="Glitch IDE">
+
 # Glitch IDE 0.3.0 Alpha
 
 Нативная IDE для микроконтроллеров: SDL3 и собственный UI, без Chromium и без Python.
@@ -44,7 +46,7 @@ ESP32 собирается без CMake и Python: состав компонен
 
 ## Что нужно на машине
 
-- сборка IDE: meson, ninja, SDL3, SDL3_ttf, компилятор C/C++;
+- сборка IDE: meson, ninja, SDL3 3.4+, SDL3_ttf, компилятор C/C++;
 - `curl` — загрузка SDK и компилятора (есть в Windows 10+ и обычно в Linux);
 - `git` — загрузка SDK из git-репозиториев;
 - `tar` с поддержкой xz — распаковка компилятора на Linux;
@@ -109,3 +111,5 @@ ESP32 собирается без CMake и Python: состав компонен
 
 - Linux — `scripts/package-linux.sh` создаёт переносимый архив и установщик для текущего пользователя.
 - Windows — установите MinGW-w64 и NSIS. Распакуйте официальные наборы разработки SDL3 3.4.18 и SDL3_ttf 3.2.2 для MinGW в `third_party/mingw/` с сохранением каталогов версий. Запустите `scripts/build-windows.sh`.
+
+Исходная иконка находится в `packaging/linux/glitch-ide.svg`. После её замены запустите `scripts/generate-icons.sh` с установленными librsvg и ImageMagick, затем пересоберите пакеты.

@@ -10,6 +10,8 @@ InstallDirRegKey HKLM "Software\GlitchIDE" "Install_Dir"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
+!define MUI_ICON "glitch-ide.ico"
+!define MUI_UNICON "glitch-ide.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\glitch-ide.exe"
 
@@ -29,6 +31,7 @@ Section "Glitch IDE" SecMain
   SetOutPath "$INSTDIR"
 
   File "glitch-ide.exe"
+  File "glitch-ide.png"
   File "SDL3.dll"
   File "SDL3_ttf.dll"
   File "libgcc_s_seh-1.dll"
@@ -69,6 +72,7 @@ SectionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\glitch-ide.exe"
+  Delete "$INSTDIR\glitch-ide.png"
   Delete "$INSTDIR\SDL3.dll"
   Delete "$INSTDIR\SDL3_ttf.dll"
   Delete "$INSTDIR\libgcc_s_seh-1.dll"

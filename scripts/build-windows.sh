@@ -36,7 +36,7 @@ cp third_party/mingw/SDL3-*/x86_64-w64-mingw32/bin/SDL3.dll \
 cp /usr/x86_64-w64-mingw32/bin/libgcc_s_seh-1.dll \
    /usr/x86_64-w64-mingw32/bin/libstdc++-6.dll \
    /usr/x86_64-w64-mingw32/bin/libwinpthread-1.dll "$W/"
-cp README.md "$W/"
+cp README.md packaging/glitch-ide.png packaging/windows/glitch-ide.ico "$W/"
 cp -r packaging/notices "$W/"
 cp third_party/mingw/SDL3-*/LICENSE.txt "$W/notices/SDL3.txt"
 cp third_party/mingw/SDL3_ttf-*/LICENSE.txt "$W/notices/SDL3_ttf.txt"
