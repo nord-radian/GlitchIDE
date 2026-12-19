@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1905,7 +1906,21 @@ void pinout_tests() {
     pinout::Pinout p2;
     check(pinout::load(ppath.u8string(), p2, err) && p2.target == "t1" && p2.pins.size() == 2, "pinout: load roundtrip");
     check(p2.pins[0].pin == "PB0" && p2.pins[0].function == "GPIO_Output" && p2.pins[0].label == "LED", "pinout: assignment fields roundtrip");
+    std::optional<std::string> original;
+    check(pinout::load(ppath.u8string(), p2, err, &original), "pinout: load disk snapshot");
+    std::ofstream(ppath) << "external";
+    std::string first;
+    check(!pinout::save(ppath.u8string(), p, err, &original) &&
+          (std::ifstream(ppath) >> first) && first == "external", "pinout: preserve external JSON edit");
+    std::ofstream(ppath) << R"({"pins":[{"pin":"PB0"},{"label":"LED"}]})";
+    check(!pinout::load(ppath.u8string(), p2, err), "pinout: malformed record blocks lossy load");
     fs::remove(ppath, ec);
+#ifndef _WIN32
+    const auto linked = ppath.string() + ".link";
+    fs::create_symlink(ppath, linked, ec);
+    check(!ec && !pinout::save(linked, p, err) && !fs::exists(ppath), "pinout: reject symlink");
+    if (!ec) fs::remove(linked, ec);
+#endif
 
     // validation
     pinout::Pinout bad;
@@ -1949,6 +1964,101 @@ void pinout_tests() {
     check(avr_c.find("PORT") != std::string::npos || avr_c.find("DDRB") != std::string::npos, "pinout: AVR port ops generated");
     check(avr_h.find("pin_config_init") != std::string::npos, "pinout: header has init");
 
+    std::ofstream(proj / "include/pin_config.h", std::ios::app) << "// custom";
+    check(!pinout::generate(avr, {}, proj.u8string(), err) &&
+          readf(proj/"src/pin_config.c") == avr_c &&
+          readf(proj/"include/pin_config.h").find("// custom") != std::string::npos,
+          "pinout: manual header change blocks both writes");
+    fs::remove(proj/"include/pin_config.h");
+    check(pinout::generate(avr, {}, proj.u8string(), err) &&
+          readf(proj/"src/pin_config.c") != avr_c, "pinout: clean regeneration in legacy layout");
+    fs::create_directories(proj/"src/generated");
+    fs::remove(proj/"src/pin_config.c");
+    target::Target mcs;
+    mcs.core = "mcs51";
+    pinout::Pinout pins;
+    pins.pins = {{"P1.3","GPIO","input","","","",false},{"P2.7","GPIO","output","","","",false}};
+    check(pinout::generate(mcs, pins, proj.u8string(), err), "pinout: MCS-51 generate");
+    const auto port_c = readf(proj/"src/generated/pin_config.c");
+    check(port_c.find("glitch_pin_147 = 1;") != std::string::npos &&
+          port_c.find("glitch_pin_167 = 0;") != std::string::npos, "pinout: isolated 8051 port bits");
+
+    target::Target esp_gpio;
+    esp_gpio.engine = "esp-idf";
+    pinout::Pinout esp_pins;
+    esp_pins.pins = {{"GPIO2","GPIO","output","","","",false},{"GPIO3","","","","","",false}};
+    check(pinout::generate(esp_gpio, esp_pins, proj.u8string(), err), "pinout: ESP generation");
+    const auto gpio_c = readf(proj/"src/generated/pin_config.c");
+    check(gpio_c.find("gpio_reset_pin((gpio_num_t)2)") != std::string::npos &&
+          gpio_c.find("gpio_reset_pin((gpio_num_t)3)") == std::string::npos, "pinout: untouched GPIO stays untouched");
+
+    target::Target vk;
+    vk.mcu = "K1921VK035";
+    vk.pins = {{"A0","A",0,{"GPIO_Input","GPIO_Output"},-1,false,""},
+               {"B15","B",15,{"GPIO_Input","GPIO_Output","CAN0_TX"},-1,false,""}};
+    pinout::Pinout vk_pins;
+    vk_pins.pins = {{"A0","GPIO_Input","input","up","","",false},
+                    {"B15","GPIO_Output","output","none","","LED",false,"od","high"}};
+    check(pinout::generate(vk, vk_pins, proj.u8string(), err), "VK035: both ports");
+    const auto vk_path = proj/"src/generated/pin_config.c";
+    const auto vk_c = readf(vk_path);
+    check(vk_c.find("GPIO_PULLMODE_PIN0_PU") != std::string::npos &&
+          vk_c.find("GPIO_OUTMODE_PIN15_OD") != std::string::npos &&
+          vk_c.find("GPIOB->DATAOUTSET") < vk_c.find("GPIOB->OUTENSET") &&
+          vk_c.find("GPIOB->OUTENSET") != std::string::npos &&
+          vk_c.find("GPIOA->OUTENSET") == std::string::npos, "VK035: preload output before enabling");
+    pinout::Pinout vk_read;
+    const auto config = (proj/"pinout.json").u8string();
+    check(pinout::save(config,vk_pins,err) && pinout::load(config,vk_read,err) &&
+          vk_read.pins.size()==2 && vk_read.pins[1].drive=="od" && vk_read.pins[1].initial=="high",
+          "VK035: drive and level roundtrip");
+    vk_pins.pins[1].function = "CAN0_TX";
+    check(!pinout::generate(vk,vk_pins,proj.u8string(),err) && readf(vk_path)==vk_c,
+          "VK035: incomplete CAN route preserves code");
+    vk.pins.push_back({"B8","B",8,{"GPIO_Output","UART1_TX"},-1,false,""});
+    vk.pins.push_back({"B9","B",9,{"GPIO_Input","UART1_RX"},-1,false,""});
+    vk.pins.push_back({"B14","B",14,{"CAN0_RX"},-1,false,""});
+    pinout::Pinout bus;
+    bus.pins.push_back({"B9","GPIO_Input","input","","","busy",false});
+    check(!pinout::assign_route(vk,bus,"UART1",err) && bus.pins.size()==1 &&
+          bus.pins[0].label=="busy", "VK035: RX conflict leaves TX unchanged");
+    bus.pins = {{"B8","UART1_TX","","up","","",false}};
+    check(!pinout::assign_route(vk,bus,"UART1",err) && bus.pins.size()==1 &&
+          bus.pins.front().pull=="up","VK035: incompatible TX settings cannot reserve RX");
+    bus.pins = {{"B8","","","none","","",false}};
+    check(pinout::assign_route(vk,bus,"UART1",err) && bus.pins.size()==2 &&
+          bus.pins[0].baud=="115200" && bus.pins[1].function=="UART1_RX", "VK035: assign UART1");
+    if (bus.pins.size()==2) {
+        bus.pins[0].baud="38400";
+        check(pinout::assign_route(vk,bus,"UART1",err) && bus.pins.size()==2 &&
+              bus.pins[0].baud=="38400", "VK035: reselect preserves baud");
+        check(pinout::save(config,bus,err) && pinout::load(config,vk_read,err) &&
+              vk_read.pins.size()==2 && vk_read.pins[0].baud=="38400", "VK035: baud roundtrip");
+        check(pinout::assign_route(vk,bus,"CAN0",err) &&
+              pinout::generate(vk,bus,proj.u8string(),err), "VK035: UART and CAN together");
+        const auto generated = readf(vk_path);
+        check(generated.find("UART1->IBRD")!=std::string::npos &&
+              generated.find("38400UL")!=std::string::npos &&
+              generated.find("GPIOB->ALTFUNCSET = (1UL << 14)")!=std::string::npos,
+              "VK035: UART divisor and CAN RX");
+        bus.pins[0].baud="0";
+        check(!pinout::generate(vk,bus,proj.u8string(),err) && readf(vk_path)==generated,
+              "VK035: invalid baud cannot replace generated code");
+        bus.pins[0].baud.clear();
+        check(pinout::generate(vk,bus,proj.u8string(),err) && readf(vk_path).find("UART1->")==std::string::npos,
+              "VK035: pins only leaves UART untouched");
+    }
+    esp_gpio.name = "esp32";
+    esp_gpio.pins = {{"GPIO34","",34,{"GPIO_Input","ADC"},-1,false,""}};
+    esp_pins.pins = {{"GPIO34","","output","","","",false}};
+    check(!pinout::generate(esp_gpio,esp_pins,proj.u8string(),err), "ESP32: no output on GPIO34");
+    esp_pins.pins[0].mode = "input";
+    esp_pins.pins[0].pull = "up";
+    check(!pinout::validate(esp_gpio,esp_pins).empty(), "ESP32: external pull required");
+
+    esp_pins.pins[0].pull = "UP";
+    check(!pinout::generate(esp_gpio,esp_pins,proj.u8string(),err), "ESP32: uppercase pull also blocked");
+
     // generation STM32F1
     const fs::path proj2 = fs::temp_directory_path() / "glitch-pinout-f1";
     fs::remove_all(proj2, ec);
@@ -1966,6 +2076,12 @@ void pinout_tests() {
     check(f1c.find("RCC_APB2ENR") != std::string::npos, "pinout: STM32F1 RCC clock enable");
     check(f1c.find("GPIOA_CRL") != std::string::npos && f1c.find("CRH") != std::string::npos, "pinout: STM32F1 CRL/CRH present");
     check(f1c.find("gpio_cfg") != std::string::npos, "pinout: STM32F1 config calls");
+
+    f1.pins[0].functions.push_back("EXTI");
+    f1.pins.push_back({"PB5","B",5,{"EXTI"},-1,false,""});
+    fp.pins = {{"PA5","EXTI","input","","","",false},{"PB5","EXTI","input","","","",false}};
+    check(pinout::validate(f1,fp).size()==1 && !pinout::generate(f1,fp,proj2.u8string(),err) &&
+          readf(proj2/"src/pin_config.c")==f1c, "STM32: EXTI5 shared across ports");
 
     // generation STM32F4
     const fs::path proj4 = fs::temp_directory_path() / "glitch-pinout-f4";
@@ -1991,6 +2107,16 @@ void pinout_tests() {
     check(f4c.find("OTYPER") != std::string::npos && f4c.find("OSPEEDR") != std::string::npos && f4c.find("PUPDR") != std::string::npos, "pinout: STM32F4 OTYPER/OSPEEDR/PUPDR");
     check(f4c.find("GPIOA") != std::string::npos && f4c.find("GPIOB") != std::string::npos, "pinout: STM32F4 GPIO ports");
     check(f4h.find("pin_config_init") != std::string::npos, "pinout: STM32F4 header has init");
+    f4.pins.push_back({"PA15","A",15,{"GPIO_Output"},-1,false,""});
+    f4p.pins = {{"PA15","GPIO_Output","output","down","high","",false}};
+    check(pinout::generate(f4,f4p,proj4.u8string(),err) &&
+          readf(proj4/"src/pin_config.c").find("OSPEEDR |= (2u << 30)")!=std::string::npos,
+          "STM32F4: unsigned shift on pin 15");
+    f4p.pins[0].speed = "low";
+    check(pinout::generate(f4,f4p,proj4.u8string(),err) &&
+          readf(proj4/"src/pin_config.c").find("OSPEEDR |=")==std::string::npos,
+          "STM32F4: low speed clears both bits");
+
 
     // no-pins target should not fail generate
     const fs::path proj3 = fs::temp_directory_path() / "glitch-pinout-generic";
@@ -2164,6 +2290,62 @@ void sdk_files_tests() {
     const compile_db::Unit* cpp_unit = db_find((project / "lib" / "other" / "x.cpp").u8string());
     check(cpp_unit && cpp_unit->command.find("g++") != std::string::npos,
           "compile_commands: C++ собирается компилятором g++");
+
+    project::Info local;
+    local.dir = req.project_dir;
+    local.target = t.name;
+    local.local_sdk = true;
+    project::Info reopened;
+    check(project::write(local, error) && project::read(local.dir, reopened, error) && reopened.local_sdk,
+          "локальный SDK: режим сохраняется в project.ini");
+    const auto snapshot = project / "sdk" / t.name;
+    t.linker_script = "memory.ld";
+    check(!sdk_files::install(t, req.sdk_root, local.dir, local.dir, error) && !fs::exists(snapshot),
+          "локальный SDK: при ошибке нет частичной копии");
+    std::ofstream(project / "memory.ld") << "/* ld */";
+    check(sdk_files::install(t, req.sdk_root, local.dir, local.dir, error) &&
+          fs::exists(snapshot / "memory.ld") && fs::exists(snapshot / "sdk.lock") &&
+          fs::exists(snapshot / "Drivers/HAL/Inc/sub/deep.h") && !fs::exists(snapshot / t.app_main),
+          "локальный SDK: заголовки, линкер и версия без второго main");
+    const auto driver = snapshot / "Drivers/HAL/Src/hal.c";
+    std::ofstream(driver) << "edited";
+    std::string contents;
+    check(sdk_files::install(t, "", "", local.dir, error) && (std::ifstream(driver) >> contents) && contents == "edited",
+          "локальный SDK: повторная установка без кеша сохраняет правки");
+    req.sdk_root = snapshot.u8string();
+    req.target = t;
+    req.target.sources.push_back("Drivers/HAL/Src/hal.c"); // also matched by *.c
+    const auto local_plan = builder::plan(req);
+    const auto entries = project::scan(local.dir);
+    bool visible = local_plan.error.empty() && local_plan.sources.size() == p.sources.size();
+    bool compiled = false;
+    for (const auto& unit : local_plan.sources) {
+        compiled |= unit.path == driver.u8string();
+        visible &= std::any_of(entries.begin(), entries.end(), [&](const auto& entry) {
+            return entry.rel == unit.label && !entry.vendor && (project / entry.rel).u8string() == unit.path;
+        });
+    }
+    check(visible && compiled, "локальный SDK: все исходники плана видны и редактируемы");
+    fs::remove(snapshot / "sdk.lock");
+    check(!sdk_files::install(t, fixture.u8string(), local.dir, local.dir, error) && fs::exists(driver),
+          "локальный SDK: не перезаписываем неизвестную папку");
+
+    const auto idf = project/"idf";
+    fs::create_directories(idf/"components/bootloader/subproject");
+    fs::create_directories(idf/"components/lib/.git");
+    std::ofstream(idf/"components/lib/.git/config") << "ignored";
+    std::ofstream(idf/"components/lib/driver.c") << "original";
+    std::ofstream(idf/"components/bootloader/subproject/CMakeLists.txt") << "boot";
+    std::ofstream(idf/"Kconfig") << "config";
+    esp.name = "esp32";
+    const auto dst = project/"sdk/esp32";
+    check(sdk_files::install(esp, idf.u8string()+"/.", "", local.dir, error) &&
+          fs::exists(dst/"components/lib/driver.c") && !fs::exists(dst/"components/lib/.git") &&
+          fs::exists(dst/"Kconfig"), "ESP-IDF: components and Kconfig without git metadata");
+    std::ofstream(dst/"components/lib/driver.c") << "custom";
+    check(sdk_files::install(esp, "", "", local.dir, error) &&
+          (std::ifstream(dst/"components/lib/driver.c") >> contents) && contents=="custom",
+          "ESP-IDF: edited driver survives reinstall");
 
     fs::remove_all(project, ec);
     const fs::path fresh = fs::temp_directory_path() / "glitch-sdk-files-folders";

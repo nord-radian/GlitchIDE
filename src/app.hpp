@@ -103,11 +103,11 @@ public:
     bool close_tab(int index);
     void activate_tab(int index);
     void cycle_tab(int step);
-    void build();
+    void build(bool flash_after = false);
     void set_build_env(const std::string& env);
     void cycle_build_env();
     const std::string& build_env() const { return project_env_; }
-    void flush();       // flash the last built image to the board
+    void flush();       // build and flash only on success
     void reset_target(bool resume); // reset the board, or only resume it, without flashing
     void cancel_op();   // stops the running build, flash or download; the process is killed
     bool flash_request(flash::Request& req); // target and settings for the programmer
@@ -187,7 +187,7 @@ public:
     void set_debug_fixture(const debug::Snapshot& snap); // self-test: draws the panel from fixture data
 
 private:
-    enum class Op { None, Fetch, Build, Flash, Reset, Disasm, Toolchain, Tools, Fuse, Library };
+    enum class Op { None, Fetch, CopySdk, Build, Flash, Reset, Disasm, Toolchain, Tools, Fuse, Library };
     enum class Kind { Info, Ok, Warn, Err, Output };
     struct Line {
         std::string text;
@@ -235,6 +235,8 @@ private:
         std::unique_ptr<editor_files::Draft> draft;
         std::optional<std::uint64_t> draft_revision;
         std::string recovered_from;
+        editor_files::Contents ignored_external;
+        bool missing_notified = false;
         std::string path; // absolute; empty for a file that is not saved yet
         std::unique_ptr<code::Editor> editor;
         std::string vendor; // SDK-relative path while the tab shows the SDK file itself; empty once a project copy exists
@@ -286,7 +288,7 @@ private:
     void download_toolchain(const std::string& name);
     void find_toolchain(const std::string& name);
     void choose_toolchain(const std::string& name);
-    bool sdk_ready(const target::Target& t, std::string& reason) const;
+    bool sdk_ready(const target::Target& t, std::string& reason, bool cache = false) const;
     std::string toolchain_dir(const std::string& prefix) const;
     builder::Options build_options(const target::Target& t) const;
     SettingsWindow::Values settings_values() const;
@@ -455,8 +457,11 @@ private:
     std::string project_name_;
     std::string project_target_;
     pinout::Pinout project_pinout_;
-    bool project_pinout_loaded_ = false;
     std::string project_linker_;
+    bool local_sdk_ = false, local_sdk_ready_ = false;
+    bool uses_local_sdk(const target::Target& t) const;
+    std::string build_sdk(const target::Target& t) const;
+    bool prepare_sdk(const target::Target& t);
     std::string project_env_ = "debug";
     std::map<std::string, project::BuildEnv> project_envs_; // project's own linker script from project.ini, empty: the target's
     enum class SidebarMode { Project, Search };
@@ -514,6 +519,14 @@ private:
     std::vector<probe::Programmer> programmers_;
     std::string selected_port_;
     bool pending_flash_ = false;
+    bool build_invalidated_ = false;
+    void invalidate_build();
+    void flash_built_image();
+    void check_external_files();
+    void focus_search();
+    std::map<std::string, std::int64_t> flash_sources_;
+    std::map<std::string, std::int64_t> source_times() const;
+    bool project_dirty() const;
 
     // clangd state.
     lsp::Client lsp_;

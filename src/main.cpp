@@ -11,31 +11,29 @@
 #include "target.hpp"
 #include "target_check.hpp"
 
-#ifndef PROJECT_SOURCE_DIR
-#define PROJECT_SOURCE_DIR "."
-#endif
-
 // Данные (targets/, tools/, templates/, fonts/) ищутся рядом с бинарником (переносимый архив),
 // затем в <prefix>/share/glitch-ide (установка), затем в исходниках (сборка из дерева).
 static std::string find_repo() {
     namespace fs = std::filesystem;
     std::vector<fs::path> candidates;
     if (const char* base = SDL_GetBasePath()) {
-        candidates.push_back(fs::path(base));
-        candidates.push_back(fs::path(base) / ".." / "share" / "glitch-ide");
+        candidates.push_back(fs::u8path(base));
+        candidates.push_back(fs::u8path(base) / ".." / "share" / "glitch-ide");
+        // Ninja compiles src/main.cpp relative to the build directory.
+        candidates.push_back(fs::u8path(base) / fs::path(__FILE__).parent_path().parent_path());
     }
-    candidates.push_back(PROJECT_SOURCE_DIR);
     for (const fs::path& dir : candidates) {
         std::error_code ec;
         if (fs::is_regular_file(dir / "targets" / "index.json", ec)) return dir.u8string();
     }
-    return PROJECT_SOURCE_DIR;
+    return ".";
 }
 
 int main(int argc, char** argv) {
     ide::Options options;
     options.repo = find_repo();
     ide::SelftestOptions test;
+    test.repo = options.repo;
     test.target = "k1986ve92";
     test.shot_dir = ".";
     test.work_dir = ".";

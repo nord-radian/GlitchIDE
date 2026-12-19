@@ -77,6 +77,13 @@ void SettingsWindow::close() {
 }
 
 void SettingsWindow::select_section(int section) {
+    if (section_ != section) {
+        commit_focus();
+        scroll_ = content_h_ = 0;
+        drag_y_ = -1;
+        thumb_ = {};
+        ctx_.open_popup.clear();
+    }
     section_ = std::clamp(section, 0, 4);
 }
 
@@ -121,7 +128,9 @@ void SettingsWindow::emit(const std::string& action, const std::string& arg) {
 }
 
 void SettingsWindow::register_hit(const std::string& id, const ui::Rect& r) {
-    hits_.push_back(Hit{r, id});
+    auto hit = r;
+    hit.h = std::min(hit.h, height_ - kFooterH - hit.y);
+    if (hit.h > 0) hits_.push_back(Hit{hit, id});
     rects_[id] = r;
 }
 
@@ -173,8 +182,8 @@ void SettingsWindow::edit_key(SDL_Keycode key, SDL_Keymod mod) {
             return;
         case SDLK_X:
             if (!ctrl) return;
-            SDL_SetClipboardText(focus_buf_.selected_text().c_str());
-            focus_buf_.backspace();
+            if (focus_buf_.has_selection() && SDL_SetClipboardText(focus_buf_.selected_text().c_str()))
+                focus_buf_.backspace();
             break;
         case SDLK_V: {
             if (!ctrl) return;
@@ -206,6 +215,10 @@ void SettingsWindow::handle_hit(const std::string& id) {
     }
 }
 
+void SettingsWindow::scroll_to(float offset) {
+    scroll_ = std::clamp(offset, 0.f, std::max(0.f, content_h_ - (height_ - kFooterH)));
+}
+
 void SettingsWindow::handle_event(const SDL_Event& raw) {
     SDL_Event conv = raw;
     switch (conv.type) {
@@ -228,13 +241,27 @@ void SettingsWindow::handle_event(const SDL_Event& raw) {
             height_ = e.window.data2;
             break;
         case SDL_EVENT_MOUSE_MOTION:
+            if (drag_y_ >= 0) {
+                const float view = height_ - kFooterH;
+                scroll_to((e.motion.y - drag_y_) * (content_h_ - view) / std::max(1.f, view - thumb_.h));
+            }
             ctx_.input.mouse_x = e.motion.x;
             ctx_.input.mouse_y = e.motion.y;
+            break;
+        case SDL_EVENT_MOUSE_WHEEL:
+            if (ctx_.open_popup.empty())
+                scroll_to(scroll_ - e.wheel.y * (e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -54.f : 54.f));
             break;
         case SDL_EVENT_MOUSE_BUTTON_DOWN: {
             if (e.button.button != SDL_BUTTON_LEFT) break;
             ctx_.input.mouse_x = e.button.x;
             ctx_.input.mouse_y = e.button.y;
+            if (thumb_.h > 0 && e.button.x >= width_ - 14 && e.button.y < height_ - kFooterH) {
+                if (e.button.y >= thumb_.y && e.button.y < thumb_.y + thumb_.h)
+                    drag_y_ = e.button.y - thumb_.y;
+                else scroll_to(scroll_ + (e.button.y < thumb_.y ? -1 : 1) * (height_ - kFooterH - 32));
+                break;
+            }
             ctx_.input.down = true;
             ctx_.input.pressed = true;
             for (const Hit& hit : hits_) {
@@ -250,6 +277,7 @@ void SettingsWindow::handle_event(const SDL_Event& raw) {
             if (e.button.button != SDL_BUTTON_LEFT) break;
             ctx_.input.mouse_x = e.button.x;
             ctx_.input.mouse_y = e.button.y;
+            drag_y_ = -1;
             ctx_.input.down = false;
             ctx_.input.released = true;
             break;
@@ -257,7 +285,9 @@ void SettingsWindow::handle_event(const SDL_Event& raw) {
             if (!focus_key_.empty()) insert_text(e.text.text);
             break;
         case SDL_EVENT_KEY_DOWN:
-            if (!focus_key_.empty()) edit_key(e.key.key, static_cast<SDL_Keymod>(e.key.mod));
+            if (e.key.key == SDLK_PAGEUP || e.key.key == SDLK_PAGEDOWN)
+                scroll_to(scroll_ + (e.key.key == SDLK_PAGEUP ? -1 : 1) * (height_ - kFooterH - 32));
+            else if (!focus_key_.empty()) edit_key(e.key.key, static_cast<SDL_Keymod>(e.key.mod));
             break;
         default:
             break;
@@ -283,7 +313,10 @@ void SettingsWindow::draw_field(const ui::Rect& r, const std::string& key, const
     const std::string text = focused ? focus_buf_.text() : value_of(key);
     ui::fill_rect(ctx_, r, ctx_.palette.button_bg);
     ui::stroke_rect(ctx_, r, focused ? ctx_.palette.accent : ctx_.palette.panel_border);
-    set_clip(r);
+    SDL_Rect outer{}, inner{int(r.x),int(r.y),int(r.w),int(r.h)}, clipped{};
+    SDL_GetRenderClipRect(renderer_, &outer);
+    if (!SDL_GetRectIntersection(&outer, &inner, &clipped)) return;
+    SDL_SetRenderClipRect(renderer_, &clipped);
     const float ty = r.y + (r.h - ui::text_height(fonts_.regular)) / 2.0f;
     if (text.empty() && !focused) {
         ui::draw_text(ctx_, fonts_.regular, placeholder, r.x + 8.0f, ty, ctx_.palette.text_dim);
@@ -295,13 +328,13 @@ void SettingsWindow::draw_field(const ui::Rect& r, const std::string& key, const
         const float cx = r.x + 8.0f + ui::text_width(fonts_.regular, before);
         ui::fill_rect(ctx_, ui::Rect{cx, r.y + 4.0f, 2.0f, r.h - 8.0f}, ctx_.palette.text);
     }
-    clear_clip();
+    SDL_SetRenderClipRect(renderer_, &outer);
 }
 
 void SettingsWindow::field_row(float x, float& y, const std::string& key, const std::string& label, float field_w,
                                const std::string& placeholder) {
     ui::draw_text(ctx_, fonts_.regular, label, x, y + 6.0f, ctx_.palette.text);
-    const ui::Rect r{x + kLabelW, y, field_w, 28.0f};
+    const ui::Rect r{x + kLabelW, y, std::min(field_w, width_ - x - kLabelW - 20), 28.0f};
     draw_field(r, key, placeholder);
     register_hit("field:" + key, r);
     y += 40.0f;
@@ -327,7 +360,7 @@ void SettingsWindow::dropdown_row(float x, float& y, const std::string& key, con
     for (std::size_t i = 0; i < values.size(); ++i) {
         if (values[i] == current) index = static_cast<int>(i);
     }
-    const ui::Rect r{x + kLabelW, y, 280.0f, 28.0f};
+    const ui::Rect r{x + kLabelW, y, std::min(280.f, width_ - x - kLabelW - 20), 28.0f};
     const int picked = ui::dropdown(ctx_, ("dd:" + key).c_str(), r, items, index);
     if (picked >= 0 && picked < static_cast<int>(values.size())) values_[key] = values[static_cast<std::size_t>(picked)];
     rects_["dd:" + key] = r;
@@ -372,7 +405,7 @@ void SettingsWindow::draw_footer() {
 
 void SettingsWindow::draw_compiler() {
     const float x = kContentX;
-    float y = kContentY;
+    float y = kContentY - scroll_;
     std::vector<std::string> seen;
     for (const TargetInfo& t : targets_) {
         const std::string id = toolchain::prefix_id(t.prefix);
@@ -402,11 +435,12 @@ void SettingsWindow::draw_compiler() {
         y += 22.0f;
     }
     if (seen.empty()) text_line(x, y, "В targets/ нет целей.", ctx_.palette.text_dim);
+    content_h_ = y + scroll_ + 16;
 }
 
 void SettingsWindow::draw_build() {
     const float x = kContentX;
-    float y = kContentY;
+    float y = kContentY - scroll_;
     dropdown_row(x, y, "build.opt", "Оптимизация", opt_items(), opt_values());
     dropdown_row(x, y, "build.std", "Стандарт C", std_items(), std_values());
     check_row(x, y, "build.debug", "Отладочная информация (-g)");
@@ -418,18 +452,20 @@ void SettingsWindow::draw_build() {
     y += 6.0f;
     text_line(x, y, "Флаги идут после флагов цели, поэтому при конфликте действуют они.", ctx_.palette.text_dim);
     text_line(x, y, "«по умолчанию цели» — значение из targets/*.json.", ctx_.palette.text_dim);
+    content_h_ = y + scroll_ + 16;
 }
 
 void SettingsWindow::draw_flash() {
     const float x = kContentX;
-    float y = kContentY;
+    float y = kContentY - scroll_;
     static const std::vector<std::string> backend_items = {"автоматически", "openocd", "jlink", "avrdude",
                                                            "ESP32 (встроенный)", "esptool (Python)", "dfu"};
     static const std::vector<std::string> backend_values = {"", "openocd", "jlink", "avrdude", "esp", "esptool", "dfu"};
     dropdown_row(x, y, "flash.backend", "Программатор/бэкенд", backend_items, backend_values);
     const float port_y = y;
-    field_row(x, y, "flash.port", "Порт (serial/COM)", 220.0f, "например /dev/ttyACM0");
-    button_at(ui::Rect{x + kLabelW + 232.0f, port_y, 130.0f, 28.0f}, "btn:scan_ports", "Найти порты", "scan_ports", "");
+    const float port_w = std::min(220.f, width_ - x - kLabelW - 162);
+    field_row(x, y, "flash.port", "Порт (serial/COM)", port_w, "например /dev/ttyACM0");
+    button_at(ui::Rect{x + kLabelW + port_w + 12, port_y, 130.0f, 28.0f}, "btn:scan_ports", "Найти порты", "scan_ports", "");
     field_row(x, y, "flash.baud", "Скорость, бод", 120.0f, "по умолчанию");
     field_row(x, y, "flash.timeout_s", "Таймаут прошивки, с", 120.0f, "120; 0 — без лимита");
     field_row(x, y, "flash.programmer", "AVR-программатор", 200.0f, "например usbasp, arduino");
@@ -442,11 +478,12 @@ void SettingsWindow::draw_flash() {
     text_line(x, y, "AVR → avrdude, ESP32 → встроенный загрузчик, DFU → dfu-util, ARM → openocd или J-Link.", ctx_.palette.text_dim);
     text_line(x, y, "esptool нужен только как запасной вариант: это внешний Python-инструмент.", ctx_.palette.text_dim);
     text_line(x, y, "Программаторы и порты: меню «Проект» → «Найти программаторы».", ctx_.palette.text_dim);
+    content_h_ = y + scroll_ + 16;
 }
 
 void SettingsWindow::draw_sdk() {
     const float x = kContentX;
-    float y = kContentY;
+    float y = kContentY - scroll_;
     for (const TargetInfo& t : targets_) {
         text_line(x, y, t.name, ctx_.palette.text, true);
         if (!t.sdk_required) {
@@ -463,11 +500,12 @@ void SettingsWindow::draw_sdk() {
         y += 46.0f;
     }
     if (targets_.empty()) text_line(x, y, "В targets/ нет целей.", ctx_.palette.text_dim);
+    content_h_ = y + scroll_ + 16;
 }
 
 void SettingsWindow::draw_interface() {
     const float x = kContentX;
-    float y = kContentY;
+    float y = kContentY - scroll_;
     check_row(x, y, "ui.light", "Светлая тема");
     check_row(x, y, "ui.open_last", "Открывать последний проект при запуске");
     field_row(x, y, "ui.console_lines", "Строк в панели вывода", 120.0f, "4000");
@@ -475,13 +513,18 @@ void SettingsWindow::draw_interface() {
     text_line(x, y, "Папка данных: " + info_, ctx_.palette.text_dim);
     text_line(x, y, "Загруженные SDK и компиляторы хранятся в папке данных, если не указано иное.",
               ctx_.palette.text_dim);
+    content_h_ = y + scroll_ + 16;
 }
 
 void SettingsWindow::draw_section() {
     const float w = static_cast<float>(width_);
     const float h = static_cast<float>(height_);
     ui::fill_rect(ctx_, ui::Rect{kNavW, 0, w - kNavW, h - kFooterH}, ctx_.palette.panel_bg);
-    set_clip(ui::Rect{kContentX - 8.0f, 0, w - kContentX, h - kFooterH});
+    const float view = h - kFooterH;
+    scroll_to(scroll_);
+    const auto mouse_y = ctx_.input.mouse_y;
+    if (mouse_y >= view || drag_y_ >= 0) ctx_.input.mouse_y = -100000;
+    set_clip({kContentX - 8, 0, w - kContentX - 8, view});
     switch (section_) {
         case 0: draw_compiler(); break;
         case 1: draw_build(); break;
@@ -490,6 +533,15 @@ void SettingsWindow::draw_section() {
         default: draw_interface(); break;
     }
     clear_clip();
+    ctx_.input.mouse_y = mouse_y;
+    scroll_to(scroll_);
+    thumb_ = {};
+    if (content_h_ > view) {
+        const float size = std::max(32.f, view * view / content_h_);
+        thumb_ = {w - 12, scroll_ * (view-size) / (content_h_-view), 8, size};
+        ui::fill_rect(ctx_, {w-14,0,14,view}, ctx_.palette.window_bg);
+        ui::fill_rounded_rect(ctx_, thumb_, 4, drag_y_ >= 0 ? ctx_.palette.accent : ctx_.palette.text_dim);
+    }
 }
 
 void SettingsWindow::frame() {

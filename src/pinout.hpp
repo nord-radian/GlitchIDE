@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -15,7 +16,10 @@ struct PinAssignment {
     std::string pull;     // none, up, down
     std::string speed;    // low, med, high (optional)
     std::string label;    // user label
-    bool locked = false;  // reserved/locked in UI logic
+    bool locked = false;
+    std::string drive{};   // pp, od, os on K1921VK035
+    std::string initial{}; // low, high or empty to keep the latch  // reserved/locked in UI logic
+    std::string baud{}; // UART TX only, empty for pin routing without controller setup
 };
 
 struct Pinout {
@@ -23,13 +27,26 @@ struct Pinout {
     std::vector<PinAssignment> pins;
 };
 
+enum class Profile { Generic, VK035, STM32F1, STM32F4 };
+Profile profile(const target::Target& t);
+bool output_mode(const PinAssignment& a);
+bool input_only(const target::Pin& pin);
+
+struct Route {
+    std::string name, tx, rx;
+};
+const std::vector<Route>& routes(const target::Target& t);
+bool assign_route(const target::Target& t, Pinout& p, const std::string& name, std::string& error);
+
 struct Issue {
     std::string pin;
     std::string message;
 };
 
-bool load(const std::string& path, Pinout& out, std::string& error);
-bool save(const std::string& path, const Pinout& p, std::string& error);
+bool load(const std::string& path, Pinout& out, std::string& error,
+          std::optional<std::string>* snapshot = nullptr);
+bool save(const std::string& path, const Pinout& p, std::string& error,
+          std::optional<std::string>* snapshot = nullptr);
 
 // Validate assignments against the target description.
 // Returns issues (empty = ok). Checks: unknown pin, duplicate pin,
@@ -39,9 +56,7 @@ std::vector<Issue> validate(const target::Target& t, const Pinout& p);
 
 std::string format_issues(const std::vector<Issue>& issues);
 
-// Generate pin_config.h/.c in project dir (include/ and src/).
-// Always writes a file (with TODO for unsupported targets) so the user
-// gets a tangible artifact; returns false only on IO failure.
+// Preserve hand edits using the last generated pair in .glitch/generated.
 bool generate(const target::Target& t, const Pinout& p, const std::string& project_dir, std::string& error);
 
 } // namespace pinout

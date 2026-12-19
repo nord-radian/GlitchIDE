@@ -7,6 +7,7 @@
 namespace ide {
 
 struct SelftestOptions {
+    std::string repo;
     std::string target;   // цель, для которой проверяется полный цикл
     std::string shot_dir; // куда сохранить скриншоты
     std::string work_dir; // где создать проект для проверки

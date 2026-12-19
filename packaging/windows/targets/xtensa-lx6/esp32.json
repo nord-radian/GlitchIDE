@@ -1,0 +1,412 @@
+{
+  "id": "esp32",
+  "engine": "esp-idf",
+  "vendor": "Espressif",
+  "family": "ESP32",
+  "mcu": "ESP32",
+  "core": "xtensa-lx6",
+  "toolchain": {
+    "prefix": "xtensa-esp32-elf-",
+    "tool": "xtensa-esp32-elf",
+    "std": "gnu23",
+    "download": {
+      "linux": {
+        "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-16.2.0_20261109/xtensa-esp-elf-16.2.0_20261109-x86_64-linux-gnu.tar.xz",
+        "archive": ".tar.xz"
+      },
+      "windows": {
+        "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-16.2.0_20261109/xtensa-esp-elf-16.2.0_20261109-x86_64-w64-mingw32.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [],
+  "defines": [],
+  "c_flags": [],
+  "include_dirs": [],
+  "sources": [
+    "src/**/*.c",
+    "src/**/*.cpp",
+    "src/**/*.S"
+  ],
+  "linker_script": "components/esp_system/ld/esp32/sections.ld.in",
+  "link_flags": [],
+  "app_main": "src/main.c",
+  "template": "esp32",
+  "profiles": {
+    "debug": {
+      "opt": "-Og -g"
+    },
+    "release": {
+      "opt": "-Os"
+    }
+  },
+  "outputs": [
+    "elf",
+    "bin"
+  ],
+  "status": "built by the IDE (own ESP-IDF pipeline), not flashed",
+  "sdk": {
+    "kind": "git",
+    "url": "https://github.com/espressif/esp-idf.git",
+    "rev": "master",
+    "commit": "c5e77756710dae3ffa794b3c55698470e3c7d686",
+    "root": ".",
+    "submodules": [
+      "components/bootloader/subproject/components/micro-ecc/micro-ecc",
+      "components/heap/tlsf"
+    ]
+  },
+  "memory": {
+    "FLASH": {
+      "origin": "0x3F400020",
+      "length": "0x100000"
+    },
+    "RAM": {
+      "origin": "0x3FFB0000",
+      "length": "0x2C200"
+    }
+  },
+  "esptool": {
+    "baud": 460800,
+    "flash_mode": "dio",
+    "offset": "0x10000"
+  },
+  "idf_target": "esp32",
+  "ld_dir": "esp32",
+  "soc_dir": "esp32",
+  "efuse_target": "esp32",
+  "rom_ld": [
+    "esp32.peripherals.ld",
+    "esp32.rom.ld",
+    "esp32.rom.api.ld",
+    "esp32.rom.libgcc.ld",
+    "esp32.rom.libc-funcs.ld",
+    "esp32.rom.newlib-data.ld",
+    "esp32.rom.newlib-funcs.ld",
+    "esp32.rom.heap.ld",
+    "esp32.rom.spiflash.ld"
+  ],
+  "idf_arch_flags": [
+    "-Wno-frame-address",
+    "-mlongcalls"
+  ],
+  "pins": [
+    {
+      "name": "GPIO0",
+      "port": "",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO1",
+      "port": "",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO2",
+      "port": "",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO3",
+      "port": "",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "UART"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO4",
+      "port": "",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO5",
+      "port": "",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "SPI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO12",
+      "port": "",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO13",
+      "port": "",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO14",
+      "port": "",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO15",
+      "port": "",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO16",
+      "port": "",
+      "index": 16,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO17",
+      "port": "",
+      "index": 17,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO18",
+      "port": "",
+      "index": 18,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "SPI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO19",
+      "port": "",
+      "index": 19,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "SPI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO21",
+      "port": "",
+      "index": 21,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "I2C_SDA"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO22",
+      "port": "",
+      "index": 22,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "I2C_SCL"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO23",
+      "port": "",
+      "index": 23,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "SPI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO25",
+      "port": "",
+      "index": 25,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "DAC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO26",
+      "port": "",
+      "index": 26,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "DAC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO27",
+      "port": "",
+      "index": 27,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO32",
+      "port": "",
+      "index": 32,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO33",
+      "port": "",
+      "index": 33,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PWM",
+        "EXTI",
+        "ADC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO34",
+      "port": "",
+      "index": 34,
+      "functions": [
+        "GPIO_Input",
+        "ADC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO35",
+      "port": "",
+      "index": 35,
+      "functions": [
+        "GPIO_Input",
+        "ADC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO36",
+      "port": "",
+      "index": 36,
+      "functions": [
+        "GPIO_Input",
+        "ADC"
+      ],
+      "adc_channel": -1
+    },
+    {
+      "name": "GPIO39",
+      "port": "",
+      "index": 39,
+      "functions": [
+        "GPIO_Input",
+        "ADC"
+      ],
+      "adc_channel": -1
+    }
+  ]
+}

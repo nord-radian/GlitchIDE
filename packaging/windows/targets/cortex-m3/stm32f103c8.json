@@ -1,0 +1,8 @@
+{
+  "schema": 2,
+  "id": "stm32f103c8",
+  "template": "stm32f1",
+  "layers": {
+    "device": "stm32f103c8"
+  }
+}

@@ -105,6 +105,9 @@ private:
     std::string info_;
 
     int section_ = 0;
+    float scroll_ = 0, content_h_ = 0, drag_y_ = -1;
+    ui::Rect thumb_{};
+    void scroll_to(float offset);
     Values values_;
     std::string focus_key_;
     code::Buffer focus_buf_;

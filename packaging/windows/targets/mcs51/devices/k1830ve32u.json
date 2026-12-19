@@ -1,0 +1,354 @@
+{
+  "vendor": "NIIET",
+  "family": "K1830",
+  "provenance": "AO NIIET product page/catalog: https://niiet.ru/product-category/chips/microcont/mcs-51-8bit/ and https://niiet.ru/product/%D0%BA1830%D0%B2%D0%B532%D1%83/ (accessed 2026-04-11) Specs: 12 MHz, 5 V ±10%, 256B IRAM, 3 timers, UART (from product page).",
+  "mcu": "K1830VE32U",
+  "core": "mcs51",
+  "status": "built by the IDE (SDCC), not flashed (ROMless 8031, no on-chip program memory per NIIET page)",
+  "memory": {
+    "IRAM": {
+      "origin": "0x00000000",
+      "length": "0x00000100"
+    }
+  },
+  "toolchain": {
+    "prefix": "sdcc",
+    "std": "c11",
+    "tool": "sdcc"
+  },
+  "arch_flags": [
+    "-mmcs51"
+  ],
+  "defines": [],
+  "c_flags": [],
+  "include_dirs": [],
+  "sources": [],
+  "linker_script": "",
+  "template": "mcs51",
+  "outputs": [
+    "ihx",
+    "hex",
+    "bin"
+  ],
+  "build": {
+    "engine": "sdcc",
+    "model": "small"
+  },
+  "flash": {
+    "command": "echo \"K1830VE32U (MCS-51/8031, без ПЗУ): HEX готов: $HEX. Программа исполняется из внешней памяти программ (тип зависит от платы). Настройте flash.command под свой программатор.\""
+  },
+  "pins": [
+    {
+      "name": "P0.0",
+      "port": "P0",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD0-AD7"
+      ]
+    },
+    {
+      "name": "P0.1",
+      "port": "P0",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P0.2",
+      "port": "P0",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P0.3",
+      "port": "P0",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P0.4",
+      "port": "P0",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P0.5",
+      "port": "P0",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P0.6",
+      "port": "P0",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P0.7",
+      "port": "P0",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "AD"
+      ]
+    },
+    {
+      "name": "P1.0",
+      "port": "P1",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.1",
+      "port": "P1",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.2",
+      "port": "P1",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.3",
+      "port": "P1",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.4",
+      "port": "P1",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.5",
+      "port": "P1",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.6",
+      "port": "P1",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P1.7",
+      "port": "P1",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output"
+      ]
+    },
+    {
+      "name": "P2.0",
+      "port": "P2",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.1",
+      "port": "P2",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.2",
+      "port": "P2",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.3",
+      "port": "P2",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.4",
+      "port": "P2",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.5",
+      "port": "P2",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.6",
+      "port": "P2",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P2.7",
+      "port": "P2",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "A8-A15"
+      ]
+    },
+    {
+      "name": "P3.0",
+      "port": "P3",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "RXD"
+      ]
+    },
+    {
+      "name": "P3.1",
+      "port": "P3",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TXD"
+      ]
+    },
+    {
+      "name": "P3.2",
+      "port": "P3",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "INT0"
+      ]
+    },
+    {
+      "name": "P3.3",
+      "port": "P3",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "INT1"
+      ]
+    },
+    {
+      "name": "P3.4",
+      "port": "P3",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "T0"
+      ]
+    },
+    {
+      "name": "P3.5",
+      "port": "P3",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "T1"
+      ]
+    },
+    {
+      "name": "P3.6",
+      "port": "P3",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "WR"
+      ]
+    },
+    {
+      "name": "P3.7",
+      "port": "P3",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "RD"
+      ]
+    }
+  ]
+}

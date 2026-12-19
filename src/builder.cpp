@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "glob.hpp"
+#include "sdk_sources.hpp"
 #include "compile_db.hpp"
 #include "toolchain.hpp"
 
@@ -237,24 +238,23 @@ Plan plan(const Request& req) {
     const bool in_project = !req.project_dir.empty();
     const fs::path project = fs::u8path(req.project_dir);
     const fs::path copies = project / "sdk";
+    const bool local = in_project && sdk == copies / fs::u8path(t.name);
+    const auto prefix = local ? "sdk/" + t.name + "/" : std::string("sdk/");
     std::error_code ec;
 
     if (!req.sdk_root.empty() && req.project_linker.empty()) {
-        for (const std::string& pattern : t.sources) {
-            for (const std::string& rel : glob::expand(req.sdk_root, pattern)) {
-                if (in_project && rel == t.app_main) continue;
-                const fs::path copy = copies / fs::u8path(rel);
-                const fs::path file = fs::exists(copy, ec) ? copy : sdk / fs::u8path(rel);
-                p.sources.push_back({file.u8string(), "sdk/" + rel, "sdk/" + rel + ".o"});
-            }
+        for (const auto& rel : sdk_files::sources(t, req.sdk_root, in_project)) {
+            const fs::path copy = copies / fs::u8path(rel);
+            const fs::path file = !local && fs::exists(copy, ec) ? copy : sdk / fs::u8path(rel);
+            p.sources.push_back({file.u8string(), prefix + rel, "sdk/" + rel + ".o"});
         }
     }
 
     if (!req.sdk_root.empty()) {
-        if (in_project && fs::is_directory(copies, ec)) p.includes.push_back(copies.u8string());
+        if (!local && in_project && fs::is_directory(copies, ec)) p.includes.push_back(copies.u8string());
         for (const std::string& dir : t.include_dirs) {
             const fs::path copy = copies / fs::u8path(dir);
-            if (in_project && fs::is_directory(copy, ec)) p.includes.push_back(copy.u8string());
+            if (!local && in_project && fs::is_directory(copy, ec)) p.includes.push_back(copy.u8string());
             p.includes.push_back((sdk / fs::u8path(dir)).u8string());
         }
     }

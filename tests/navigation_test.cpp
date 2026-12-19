@@ -1,5 +1,7 @@
 #include "app.hpp"
+#include "idf_components.hpp"
 #include "text_search.hpp"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -105,6 +107,23 @@ int main(int argc, char** argv) {
     std::ifstream in(root/"src/main.c",std::ios::binary);
     check(std::string(std::istreambuf_iterator<char>(in),{})==source,"project replace does not write disk");
     in.close();
+    SDL_Event focus{};
+    focus.type = SDL_EVENT_WINDOW_FOCUS_GAINED;
+    std::ofstream(root/"src/main.c",std::ios::binary).close();
+    prompted = false;
+    accept = false;
+    app.handle_event(focus);
+    check(prompted && b.modified() && b.text()=="// foo\n"+source,"keep local edits after external truncation");
+    prompted = false;
+    app.handle_event(focus);
+    check(!prompted,"unchanged empty file does not prompt twice");
+    accept = true;
+    std::ofstream(root/"src/main.c",std::ios::binary) << "int external;\n";
+    app.handle_event(focus);
+    check(prompted && !b.modified() && b.text()=="int external;\n","reload new external revision");
+    fs::remove(root/"src/main.c");
+    app.handle_event(focus);
+    check(b.modified() && b.text()=="int external;\n","retain deleted file in editor");
     app.open_analysis();
     app.open_monitor_window();
     app.frame();
@@ -122,6 +141,114 @@ int main(int argc, char** argv) {
         app.frame();
         check(!app.monitor_window().is_open() && app.analysis().is_open(), "close only the monitor");
     }
+    const std::string chip = "stm32f103c8";
+    for (int i = 0; i < static_cast<int>(app.targets().size()); ++i)
+        if (app.targets()[i] == chip) app.select_target(i);
+    const auto cache = root/"cache";
+    const auto example = cache/"Projects/STM32F103RB-Nucleo/Templates";
+    fs::create_directories(example/"SW4STM32");
+    fs::create_directories(example/"Src");
+    std::ofstream(example/"SW4STM32/startup_stm32f103xb.s") << "/* startup */\n";
+    std::ofstream(example/"Src/system_stm32f1xx.c") << "int system_clock;\n";
+    app.set_sdk(chip, cache.u8string());
+    const auto occupied = root/"occupied";
+    fs::create_directories(occupied/"src");
+    std::ofstream(occupied/"src/main.c") << "existing";
+    std::string saved;
+    check(!app.create_project(occupied.u8string()) && (std::ifstream(occupied/"src/main.c") >> saved)
+          && saved=="existing", "new project preserves existing source");
+    const auto fresh = root/"fresh";
+    const auto sdk = fresh/"sdk"/chip;
+    const auto system = sdk/"Projects/STM32F103RB-Nucleo/Templates/Src/system_stm32f1xx.c";
+    check(app.create_project(fresh.u8string()) && fs::exists(system) &&
+          fs::exists(sdk/"STM32F103C8x_FLASH.ld"), "create project with local startup, system and linker script");
+    check(fs::exists(fresh/"src/generated/pin_config.c") && !fs::exists(fresh/"src/pin_config.c") &&
+          fs::exists(fresh/"include/pin_config.h"), "single generated pin implementation");
+    app.open_pinout_window();
+    SDL_Event save_pins{};
+    save_pins.type = SDL_EVENT_KEY_DOWN;
+    save_pins.key.key = SDLK_S;
+    save_pins.key.mod = SDL_KMOD_CTRL;
+    app.pinout_window().handle_event(save_pins);
+    check(fs::exists(fresh/"pinout.json"), "pins window saves configuration");
+    std::ofstream(fresh/"pinout.json") << "external";
+    app.pinout_window().handle_event(save_pins);
+    check((std::ifstream(fresh/"pinout.json") >> saved) && saved=="external", "stale pins window preserves external edit");
+    auto& pins = app.pinout_window();
+    target::Target vk;
+    std::string pin_error;
+    check(target::load(opt.repo+"/targets/cortex-m4f/k1921vk035.json",vk,pin_error), "VK035 target loaded");
+    pins.set_data(vk, {});
+    auto pin_key = [&](SDL_Keycode key) {
+        SDL_Event e{};
+        e.type=SDL_EVENT_KEY_DOWN;
+        e.key.key=key;
+        pins.handle_event(e);
+    };
+    pin_key(SDLK_RIGHT);
+    pin_key(SDLK_RIGHT);
+    pins.frame();
+    check(!pins.pinout().pins.empty() && pinout::output_mode(pins.pinout().pins.front()),
+          "VK035: function selection sets output");
+    pin_key(SDLK_DELETE);
+    check(!pins.pinout().pins.empty() && pins.pinout().pins.front().function.empty(),
+          "Delete clears assignment");
+    SDL_SetWindowSize(pins.window(),760,420);
+    pins.frame();
+    SDL_Event wheel{};
+    wheel.type=SDL_EVENT_MOUSE_WHEEL;
+    wheel.wheel.y=-30;
+    pins.handle_event(wheel);
+    pins.frame();
+    SDL_Event press{};
+    press.type=SDL_EVENT_MOUSE_BUTTON_DOWN;
+    press.button.button=SDL_BUTTON_LEFT;
+    press.button.x=42; press.button.y=80;
+    pins.handle_event(press);
+    pin_key(SDLK_RIGHT);
+    check(pins.pinout().pins.size()>16 && pins.pinout().pins.front().function.empty() &&
+          std::any_of(pins.pinout().pins.begin()+16,pins.pinout().pins.end(),
+                      [](const auto& a){return !a.function.empty();}), "VK035: scroll to port B in small window");
+    pins.set_data(vk, {});
+    press.button.x=300; press.button.y=100;
+    pins.handle_event(press);
+    pins.frame();
+    const auto& routed=pins.pinout().pins;
+    check(std::any_of(routed.begin(),routed.end(),[](const auto& a){return a.pin=="B10" &&
+          a.function=="UART0_TX" && a.baud=="115200";}) &&
+          std::any_of(routed.begin(),routed.end(),[](const auto& a){return a.pin=="B11" &&
+          a.function=="UART0_RX";}), "VK035: click assigns UART0 pair in narrow window");
+    pins.close();
+    if (fs::exists(system)) {
+        app.open_file(system.u8string());
+        app.editor().buf.insert("// project edit\n");
+        check(app.save_file(), "save local SDK in editor");
+        std::ifstream original(example/"Src/system_stm32f1xx.c");
+        std::string first;
+        std::getline(original,first);
+        check(first=="int system_clock;", "cache unchanged by SDK edit");
+        original.close();
+        fs::remove_all(cache);
+        app.set_sdk(chip,"");
+        app.set_build_env("release");
+        check(app.open_project(fresh.u8string()), "reopen project without SDK cache");
+        app.open_file(system.u8string());
+        check(app.editor().buf.text().find("// project edit")==0, "local SDK edit survives reopen");
+    }
+    const auto idf_root = root/"esp";
+    fs::create_directories(idf_root/"src");
+    std::ofstream(idf_root/"src/CMakeLists.txt") << "idf_component_register(SRCS \"main.c\")\n";
+    std::ofstream(idf_root/"src/main.c") << "void app_main(void) {}\n";
+    idf::Project idf_project;
+    idf_project.project_dir = idf_root.u8string();
+    idf_project.idf_root = (idf_root/"sdk").u8string();
+    idf_project.main_dir = (idf_root/"src").u8string();
+    idf_project.target = "esp32";
+    idf_project.arch = "xtensa";
+    std::string resolve_error;
+    std::vector<cmake::Component> components;
+    check(idf::resolve(idf_project,components,resolve_error) && components.size()==1 &&
+          components[0].name=="main", "ESP-IDF: src remains main after full evaluation");
     app.shutdown();
     fs::remove_all(root);
     return failures ? 1 : 0;

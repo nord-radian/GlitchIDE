@@ -1,0 +1,688 @@
+{
+  "id": "stm32f103r8",
+  "template": "stm32f1",
+  "vendor": "STMicroelectronics",
+  "family": "STM32F1",
+  "mcu": "STM32F103R8",
+  "core": "cortex-m3",
+  "toolchain": {
+    "prefix": "arm-none-eabi-",
+    "tool": "arm-none-eabi-gcc",
+    "std": "gnu11",
+    "download": {
+      "linux": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
+        "archive": ".tar.xz"
+      },
+      "windows": {
+        "url": "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [
+    "-mcpu=cortex-m3",
+    "-mthumb"
+  ],
+  "defines": [
+    "STM32F103xB"
+  ],
+  "c_flags": [
+    "-Wextra",
+    "-fno-builtin"
+  ],
+  "include_dirs": [
+    "Drivers/CMSIS/Device/ST/STM32F1xx/Include",
+    "Drivers/CMSIS/Include"
+  ],
+  "sources": [
+    "Projects/STM32F103RB-Nucleo/Templates/SW4STM32/startup_stm32f103xb.s",
+    "Projects/STM32F103RB-Nucleo/Templates/Src/system_stm32f1xx.c"
+  ],
+  "link_flags": [
+    "-specs=nano.specs",
+    "-specs=nosys.specs"
+  ],
+  "linker_script": "STM32F103R8x_FLASH.ld",
+  "app_main": "",
+  "profiles": {
+    "release": {
+      "opt": "-Os"
+    }
+  },
+  "sdk": {
+    "kind": "git",
+    "url": "https://github.com/STMicroelectronics/STM32CubeF1.git",
+    "rev": "v1.8.7",
+    "commit": "d12e75247d5bcedc734f829b394517ab4c2726e3",
+    "root": "."
+  },
+  "memory": {
+    "FLASH": {
+      "origin": "0x08000000",
+      "length": "0x10000"
+    },
+    "RAM": {
+      "origin": "0x20000000",
+      "length": "0x5000"
+    }
+  },
+  "debug_probe": [
+    "stlink",
+    "jlink",
+    "cmsis-dap"
+  ],
+  "openocd": {
+    "interface": "interface/stlink.cfg",
+    "target": "target/stm32f1x.cfg",
+    "transport": "hla_swd"
+  },
+  "jlink": {
+    "device": "STM32F103R8",
+    "interface": "SWD",
+    "speed": 4000
+  },
+  "flash": {
+    "offset": "0x08000000"
+  },
+  "pins": [
+    {
+      "name": "PA0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "USART2_CTS",
+        "TIM2_CH1",
+        "EXTI"
+      ],
+      "adc_channel": 0
+    },
+    {
+      "name": "PA1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "USART2_RTS",
+        "TIM2_CH2",
+        "EXTI"
+      ],
+      "adc_channel": 1
+    },
+    {
+      "name": "PA2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "USART2_TX",
+        "TIM2_CH3",
+        "EXTI"
+      ],
+      "adc_channel": 2
+    },
+    {
+      "name": "PA3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "USART2_RX",
+        "TIM2_CH4",
+        "EXTI"
+      ],
+      "adc_channel": 3
+    },
+    {
+      "name": "PA4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "SPI1_NSS",
+        "USART2_CK",
+        "EXTI"
+      ],
+      "adc_channel": 4
+    },
+    {
+      "name": "PA5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "SPI1_SCK",
+        "EXTI"
+      ],
+      "adc_channel": 5
+    },
+    {
+      "name": "PA6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "SPI1_MISO",
+        "TIM3_CH1",
+        "EXTI"
+      ],
+      "adc_channel": 6
+    },
+    {
+      "name": "PA7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "SPI1_MOSI",
+        "TIM3_CH2",
+        "EXTI"
+      ],
+      "adc_channel": 7
+    },
+    {
+      "name": "PA8",
+      "port": "A",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "USART1_CK",
+        "TIM1_CH1",
+        "MCO",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PA9",
+      "port": "A",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "USART1_TX",
+        "TIM1_CH2",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PA10",
+      "port": "A",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "USART1_RX",
+        "TIM1_CH3",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PA11",
+      "port": "A",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "USART1_CTS",
+        "USB_DM",
+        "CAN_RX",
+        "TIM1_CH4",
+        "EXTI"
+      ],
+      "notes": "USB DM / CAN_RX"
+    },
+    {
+      "name": "PA12",
+      "port": "A",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "USART1_RTS",
+        "USB_DP",
+        "CAN_TX",
+        "TIM1_ETR",
+        "EXTI"
+      ],
+      "notes": "USB DP / CAN_TX"
+    },
+    {
+      "name": "PA13",
+      "port": "A",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SWDIO",
+        "EXTI"
+      ],
+      "notes": "SWDIO (debug)"
+    },
+    {
+      "name": "PA14",
+      "port": "A",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SWCLK",
+        "EXTI"
+      ],
+      "notes": "SWCLK (debug)"
+    },
+    {
+      "name": "PA15",
+      "port": "A",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_NSS",
+        "TIM2_CH1_ETR",
+        "EXTI"
+      ],
+      "notes": "JTDI remap"
+    },
+    {
+      "name": "PB0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TIM3_CH3",
+        "EXTI"
+      ],
+      "adc_channel": 8
+    },
+    {
+      "name": "PB1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "TIM3_CH4",
+        "EXTI"
+      ],
+      "adc_channel": 9
+    },
+    {
+      "name": "PB2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "BOOT1",
+        "EXTI"
+      ],
+      "notes": "BOOT1 strap"
+    },
+    {
+      "name": "PB3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_SCK",
+        "TIM2_CH2",
+        "SWO",
+        "EXTI"
+      ],
+      "notes": "JTDO/SWO"
+    },
+    {
+      "name": "PB4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_MISO",
+        "TIM3_CH1",
+        "EXTI"
+      ],
+      "notes": "JTRST remap"
+    },
+    {
+      "name": "PB5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_MOSI",
+        "TIM3_CH2",
+        "I2C1_SMBA",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PB6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C1_SCL",
+        "TIM4_CH1",
+        "USART1_TX",
+        "EXTI"
+      ],
+      "notes": "remap-capable"
+    },
+    {
+      "name": "PB7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C1_SDA",
+        "TIM4_CH2",
+        "USART1_RX",
+        "EXTI"
+      ],
+      "notes": "remap-capable"
+    },
+    {
+      "name": "PB8",
+      "port": "B",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C1_SCL",
+        "TIM4_CH3",
+        "CAN_RX",
+        "EXTI"
+      ],
+      "notes": "remap-capable"
+    },
+    {
+      "name": "PB9",
+      "port": "B",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C1_SDA",
+        "TIM4_CH4",
+        "CAN_TX",
+        "EXTI"
+      ],
+      "notes": "remap-capable"
+    },
+    {
+      "name": "PB10",
+      "port": "B",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C2_SCL",
+        "USART3_TX",
+        "TIM2_CH3",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PB11",
+      "port": "B",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "I2C2_SDA",
+        "USART3_RX",
+        "TIM2_CH4",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PB12",
+      "port": "B",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI2_NSS",
+        "USART3_CK",
+        "TIM1_BKIN",
+        "I2C2_SMBA",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PB13",
+      "port": "B",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI2_SCK",
+        "USART3_CTS",
+        "TIM1_CH1N",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PB14",
+      "port": "B",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI2_MISO",
+        "USART3_RTS",
+        "TIM1_CH2N",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PB15",
+      "port": "B",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI2_MOSI",
+        "TIM1_CH3N",
+        "EXTI"
+      ]
+    },
+    {
+      "name": "PC0",
+      "port": "C",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EXTI"
+      ],
+      "adc_channel": 10
+    },
+    {
+      "name": "PC1",
+      "port": "C",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EXTI"
+      ],
+      "adc_channel": 11
+    },
+    {
+      "name": "PC2",
+      "port": "C",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EXTI"
+      ],
+      "adc_channel": 12
+    },
+    {
+      "name": "PC3",
+      "port": "C",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EXTI"
+      ],
+      "adc_channel": 13
+    },
+    {
+      "name": "PC4",
+      "port": "C",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EXTI"
+      ],
+      "adc_channel": 14
+    },
+    {
+      "name": "PC5",
+      "port": "C",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC",
+        "EXTI"
+      ],
+      "adc_channel": 15
+    },
+    {
+      "name": "PC6",
+      "port": "C",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "TIM3_CH1"
+      ]
+    },
+    {
+      "name": "PC7",
+      "port": "C",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "TIM3_CH2"
+      ]
+    },
+    {
+      "name": "PC8",
+      "port": "C",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "TIM3_CH3"
+      ]
+    },
+    {
+      "name": "PC9",
+      "port": "C",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "TIM3_CH4"
+      ]
+    },
+    {
+      "name": "PC10",
+      "port": "C",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "USART3_TX"
+      ]
+    },
+    {
+      "name": "PC11",
+      "port": "C",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "USART3_RX"
+      ]
+    },
+    {
+      "name": "PC12",
+      "port": "C",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "USART3_CK"
+      ]
+    },
+    {
+      "name": "PC13",
+      "port": "C",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI"
+      ],
+      "notes": "TAMPER-RTC, limited drive"
+    },
+    {
+      "name": "PD2",
+      "port": "D",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "EXTI",
+        "TIM3_ETR"
+      ]
+    }
+  ]
+}

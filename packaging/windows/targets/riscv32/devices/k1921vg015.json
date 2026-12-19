@@ -1,0 +1,486 @@
+{
+  "vendor": "NIIET",
+  "family": "K1921VG",
+  "provenance": "AO NIIET product page https://niiet.ru/product/mikroshema-integralnaya-k1921vg015-niiet-8045172449/ (accessed 2026-04-12): RISC-V 32-bit, 1 MB Flash, 256 KB SRAM + 64 KB battery SRAM. SDK/ld/startup/svd from https://gitflic.ru/project/niiet/k1921vg015_sdk.",
+  "mcu": "K1921VG015",
+  "core": "riscv32",
+  "status": "build via GCC (riscv32-elf), not flashed",
+  "memory": {
+    "FLASH": {
+      "origin": "0x80000000",
+      "length": "0x00100000"
+    },
+    "RAM": {
+      "origin": "0x40000000",
+      "length": "0x00040000"
+    }
+  },
+  "toolchain": {
+    "prefix": "riscv32-esp-elf-",
+    "tool": "riscv32-esp-elf",
+    "std": "gnu11",
+    "download": {
+      "linux": {
+        "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-16.2.0_20261109/riscv32-esp-elf-16.2.0_20261109-x86_64-linux-gnu.tar.xz",
+        "archive": ".tar.xz"
+      }
+    }
+  },
+  "arch_flags": [
+    "-march=rv32imac_zicsr_zifencei",
+    "-mabi=ilp32",
+    "-mcmodel=medlow",
+    "-msmall-data-limit=8"
+  ],
+  "defines": [
+    "SYSCLK_HSE",
+    "HSECLK_VAL=16000000"
+  ],
+  "c_flags": [
+    "-Wextra",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-Wno-implicit-function-declaration"
+  ],
+  "include_dirs": [
+    "platform/Device/K1921VG015/include",
+    "platform/plib015/inc",
+    "platform/retarget",
+    "platform/retarget/Template/K1921VG015",
+    "hardware/bsp/NIIET-DEV-K1921VG015"
+  ],
+  "sources": [
+    "platform/Device/K1921VG015/source/*.c",
+    "platform/Device/K1921VG015/source/startup_k1921vg015.S",
+    "platform/retarget/printf.c",
+    "platform/retarget/Template/K1921VG015/retarget.c",
+    "hardware/bsp/NIIET-DEV-K1921VG015/bsp.c"
+  ],
+  "linker_script": "platform/Device/K1921VG015/ldscripts/k1921vg015_flash.ld",
+  "link_flags": [
+    "-nostartfiles",
+    "-specs=nano.specs",
+    "-specs=nosys.specs",
+    "-Wl,--gc-sections",
+    "-Wl,--print-memory-usage"
+  ],
+  "template": "k1921vg015",
+  "app_main": "projects/NIIET-DEV-K1921VG015/run_leds/app/main.c",
+  "outputs": [
+    "elf",
+    "hex",
+    "bin"
+  ],
+  "svd": "tools/svd/K1921VG015.svd",
+  "sdk": {
+    "kind": "git",
+    "url": "https://gitflic.ru/project/niiet/k1921vg015_sdk.git",
+    "root": "."
+  },
+  "debug_probe": [],
+  "pins": [
+    {
+      "name": "A0",
+      "port": "A",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART0_RX",
+        "TMR2_OUT0"
+      ]
+    },
+    {
+      "name": "A1",
+      "port": "A",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR2_OUT1"
+      ]
+    },
+    {
+      "name": "A2",
+      "port": "A",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART1_RX",
+        "TMR2_OUT2"
+      ]
+    },
+    {
+      "name": "A3",
+      "port": "A",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR2_OUT3"
+      ]
+    },
+    {
+      "name": "A4",
+      "port": "A",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART2_RX",
+        "TMR1_CCIA",
+        "QSPI_CLK"
+      ]
+    },
+    {
+      "name": "A5",
+      "port": "A",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR1_CCIB",
+        "QSPI_FSS"
+      ]
+    },
+    {
+      "name": "A6",
+      "port": "A",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART3_RX",
+        "TMR1_OUT0",
+        "QSPI_IO0"
+      ]
+    },
+    {
+      "name": "A7",
+      "port": "A",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR1_OUT1",
+        "QSPI_IO1"
+      ]
+    },
+    {
+      "name": "A8",
+      "port": "A",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "UART4_RX",
+        "TMR1_OUT2",
+        "QSPI_IO2"
+      ]
+    },
+    {
+      "name": "A9",
+      "port": "A",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR1_OUT3",
+        "QSPI_IO3"
+      ]
+    },
+    {
+      "name": "A10",
+      "port": "A",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QSPI_CLK",
+        "UART0_CTS",
+        "UART1_RX"
+      ]
+    },
+    {
+      "name": "A11",
+      "port": "A",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QSPI_FSS",
+        "UART0_DCD"
+      ]
+    },
+    {
+      "name": "A12",
+      "port": "A",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QSPI_IO0",
+        "UART0_DSR",
+        "UART2_RX"
+      ]
+    },
+    {
+      "name": "A13",
+      "port": "A",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QSPI_IO1",
+        "UART0_RI"
+      ]
+    },
+    {
+      "name": "A14",
+      "port": "A",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QSPI_IO2",
+        "UART0_RTS",
+        "UART3_RX"
+      ]
+    },
+    {
+      "name": "A15",
+      "port": "A",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "QSPI_IO3",
+        "UART0_DTR"
+      ]
+    },
+    {
+      "name": "B0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI0_CLK",
+        "UART1_CTS",
+        "UART4_RX"
+      ]
+    },
+    {
+      "name": "B1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI0_FSS",
+        "UART1_DCD"
+      ]
+    },
+    {
+      "name": "B2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI0_RX",
+        "UART1_DSR",
+        "TMR32_EXTIN"
+      ]
+    },
+    {
+      "name": "B3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI0_TX",
+        "UART1_RI",
+        "TMR0_EXTIN"
+      ]
+    },
+    {
+      "name": "B4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_CLK",
+        "UART1_RTS",
+        "TMR1_EXTIN"
+      ]
+    },
+    {
+      "name": "B5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_FSS",
+        "UART1_DTR",
+        "TMR2_EXTIN"
+      ]
+    },
+    {
+      "name": "B6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_RX",
+        "UART2_CTS",
+        "UART0_RX"
+      ]
+    },
+    {
+      "name": "B7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SPI1_TX",
+        "UART2_DCD"
+      ]
+    },
+    {
+      "name": "B8",
+      "port": "B",
+      "index": 8,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN0_RX",
+        "UART2_DSR",
+        "TMR1_OUT0"
+      ]
+    },
+    {
+      "name": "B9",
+      "port": "B",
+      "index": 9,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN0_TX",
+        "UART2_RI",
+        "TMR1_OUT1"
+      ]
+    },
+    {
+      "name": "B10",
+      "port": "B",
+      "index": 10,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN1_RX",
+        "UART2_RTS",
+        "TMR1_OUT2"
+      ]
+    },
+    {
+      "name": "B11",
+      "port": "B",
+      "index": 11,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CAN1_TX",
+        "UART2_DTR",
+        "TMR1_OUT3"
+      ]
+    },
+    {
+      "name": "B12",
+      "port": "B",
+      "index": 12,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CMP_OUT0",
+        "UART3_CTS",
+        "TMR1_CCIA"
+      ]
+    },
+    {
+      "name": "B13",
+      "port": "B",
+      "index": 13,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "CMP_OUT1",
+        "UART3_DCD",
+        "TMR1_CCIB"
+      ]
+    },
+    {
+      "name": "B14",
+      "port": "B",
+      "index": 14,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR32_CCIA",
+        "UART3_DSR",
+        "CMP_OUT0"
+      ]
+    },
+    {
+      "name": "B15",
+      "port": "B",
+      "index": 15,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TMR32_CCIB",
+        "UART3_RI",
+        "CMP_OUT1",
+        "TMR32_OUT0",
+        "UART3_RTS",
+        "TMR32_OUT1",
+        "UART3_DTR",
+        "TMR32_OUT2",
+        "UART4_CTS",
+        "TMR32_OUT3",
+        "UART4_DCD",
+        "TMR32_EXTIN",
+        "UART4_DSR",
+        "TMR0_EXTIN",
+        "UART4_RI",
+        "TMR0_OUT0",
+        "UART4_RTS",
+        "TMR0_OUT1",
+        "UART4_DTR",
+        "CLKOUT",
+        "TMR0_OUT2",
+        "CAN0_RX",
+        "TMR0_OUT3",
+        "CAN0_TX",
+        "TMR0_CCIA",
+        "CAN1_RX",
+        "TMR0_CCIB",
+        "CAN1_TX",
+        "I2C_SCL",
+        "TMR1_EXTIN",
+        "I2C_SDA",
+        "TMR2_EXTIN",
+        "TMR2_CCIA",
+        "TMR2_CCIB",
+        "4",
+        "100"
+      ]
+    }
+  ]
+}

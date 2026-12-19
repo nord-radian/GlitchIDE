@@ -3,14 +3,16 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
 
-#include "glob.hpp"
+#include "sdk_sources.hpp"
 #include "json.hpp"
+#include "job.hpp"
 
 namespace fs = std::filesystem;
 
@@ -105,11 +107,7 @@ std::vector<File> list(const target::Target& t, const std::string& sdk_root) {
     const fs::path root = fs::u8path(sdk_root);
 
     std::map<std::string, bool> found; // rel -> header
-    for (const std::string& pattern : t.sources) {
-        for (const std::string& rel : glob::expand(sdk_root, pattern)) {
-            if (rel != t.app_main) found.emplace(rel, false);
-        }
-    }
+    for (const auto& rel : sources(t, sdk_root, true)) found.emplace(rel, false);
     for (const std::string& dir : t.include_dirs) {
         std::error_code walk_ec;
         fs::recursive_directory_iterator it(root / fs::u8path(dir), fs::directory_options::skip_permission_denied,
@@ -117,12 +115,101 @@ std::vector<File> list(const target::Target& t, const std::string& sdk_root) {
         const fs::recursive_directory_iterator end;
         for (; !walk_ec && it != end; it.increment(walk_ec)) {
             std::error_code entry_ec;
-            if (!it->is_regular_file(entry_ec) || it->path().extension() != ".h") continue;
-            found[fs::relative(it->path(), root, entry_ec).generic_string()] = true;
+            if (!it->is_regular_file(entry_ec)) continue;
+            const auto ext = lower(it->path().extension().u8string());
+            if (ext != ".h" && ext != ".hpp" && ext != ".hh" && ext != ".inc" && ext != ".inl") continue;
+            found[it->path().lexically_normal().lexically_relative(root.lexically_normal()).generic_u8string()] = true;
         }
     }
     for (const auto& [rel, header] : found) out.push_back(File{rel, header});
     return out;
+}
+
+bool install(const target::Target& t, const std::string& cache, const std::string& target_dir,
+             const std::string& project_dir, std::string& error) {
+    auto fail = [&](const std::string& message) {
+        error = "Локальный SDK " + t.name + ": " + message;
+        return false;
+    };
+    if (!project::valid_name(t.name) || project_dir.empty())
+        return fail("неподдерживаемая цель");
+    const auto parent = fs::u8path(project_dir) / "sdk";
+    const auto dest = parent / fs::u8path(t.name);
+    std::error_code ec;
+    if (fs::is_symlink(parent, ec) || fs::is_symlink(dest, ec)) return fail("папка SDK является ссылкой");
+    if (fs::exists(dest, ec)) {
+        if (fs::is_regular_file(dest / "sdk.lock", ec)) return true;
+        return fail("папка уже существует без sdk.lock, файлы оставлены без изменений");
+    }
+    const auto root = fs::u8path(cache);
+    if (cache.empty() || !fs::is_directory(root, ec)) return fail("не найден исходный SDK");
+    std::map<std::string, fs::path> inputs;
+    if (t.engine == "esp-idf") {
+        inputs["Kconfig"] = root / "Kconfig";
+        for (const auto* name : {"sdkconfig.rename", "LICENSE", "CMakeLists.txt"})
+            if (fs::is_regular_file(root / name, ec)) inputs[name] = root / name;
+        const auto components = root / "components";
+        if (!fs::is_directory(components, ec) || fs::is_symlink(components, ec))
+            return fail("нет папки components");
+        const auto relative = fs::weakly_canonical(parent, ec).lexically_relative(fs::weakly_canonical(components, ec));
+        if (ec || (!relative.empty() && *relative.begin() != "..")) return fail("проект внутри components");
+        fs::recursive_directory_iterator it(components, ec), end;
+        for (; !ec && it != end; it.increment(ec)) {
+            if (job::stop_requested()) return fail("отменено");
+            const auto& path = it->path();
+            if (path.filename() == ".git") { it.disable_recursion_pending(); continue; }
+            if (it->is_symlink(ec)) return fail("ссылка в SDK: " + path.u8string());
+            if (ec) break;
+            if (it->is_regular_file(ec))
+                inputs[path.lexically_relative(root).generic_u8string()] = path;
+            if (ec) break;
+        }
+        if (ec) return fail(ec.message());
+        if (!inputs.count("components/bootloader/subproject/CMakeLists.txt"))
+            return fail("отсутствует загрузчик ESP-IDF");
+    } else {
+        for (const auto& file : list(t, cache)) inputs[file.rel] = root / fs::u8path(file.rel);
+        for (const auto& pattern : t.sources) {
+            if (pattern != t.app_main && pattern.find_first_of("*?") == std::string::npos && !inputs.count(pattern))
+                return fail("не найден исходник " + pattern);
+        }
+        if (!t.linker_script.empty()) {
+            auto script = root / fs::u8path(t.linker_script);
+            if (!fs::is_regular_file(script, ec) && !target_dir.empty())
+                script = fs::u8path(target_dir) / fs::u8path(t.linker_script);
+            inputs[t.linker_script] = script;
+        }
+    }
+    if (inputs.empty()) return fail("нет файлов для копирования");
+    fs::create_directories(parent, ec);
+    if (ec) return fail(ec.message());
+    const auto stage = parent / (".install-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (!fs::create_directory(stage, ec)) return fail("не создана временная папка: " + ec.message());
+    struct Cleanup {
+        fs::path path;
+        ~Cleanup() { std::error_code ignored; fs::remove_all(path, ignored); }
+    } cleanup{stage};
+    for (const auto& [rel, input] : inputs) {
+        if (job::stop_requested()) return fail("отменено");
+        const auto path = fs::u8path(rel);
+        if (path.has_root_path() || std::find(path.begin(), path.end(), "..") != path.end() || rel == "sdk.lock")
+            return fail("недопустимый путь " + rel);
+        const auto output = stage / path;
+        fs::create_directories(output.parent_path(), ec);
+        if (!ec) fs::copy_file(input, output, ec);
+        if (!ec) fs::permissions(output, fs::perms::owner_write, fs::perm_options::add, ec);
+        if (ec) return fail(rel + ": " + ec.message());
+    }
+    std::ofstream lock(stage / "sdk.lock", std::ios::binary);
+    lock << "{\n  \"target\": " << json_string(t.name) << ",\n  \"url\": " << json_string(t.sdk.url)
+         << ",\n  \"rev\": " << json_string(t.sdk.rev) << ",\n  \"commit\": " << json_string(t.sdk.commit)
+         << ",\n  \"sha256\": " << json_string(t.sdk.sha256) << "\n}\n";
+    lock.close();
+    if (!lock) return fail("не удалось записать sdk.lock");
+    if (job::stop_requested()) return fail("отменено");
+    fs::rename(stage, dest, ec);
+    if (ec) return fail(ec.message());
+    return true;
 }
 
 std::vector<project::Entry> tree_entries(const std::vector<File>& files) {

@@ -606,7 +606,7 @@ void App::export_compile_commands() {
     std::string error;
     builder::Request req;
     req.target = t;
-    req.sdk_root = sdk_for(t.name);
+    req.sdk_root = build_sdk(t);
     req.target_dir = target_dir(t.name);
     req.project_dir = project_dir_;
     req.project_linker = project_linker_;
@@ -623,6 +623,13 @@ void App::export_compile_commands() {
         return;
     }
     add_line("Экспортирован compile_commands.json: " + out.u8string() + " (" + std::to_string(units.size()) + " ед.)", Kind::Ok);
+}
+
+static bool compiler_download_available(const target::Target& t) {
+    if (target::download_for_this_os(t)) return true;
+    for (const auto& tool : tools::manifest())
+        if (tool.name == t.compiler_tool && tool.platform == tools::host_platform()) return true;
+    return false;
 }
 
 void App::open_project_folder() {
@@ -709,8 +716,83 @@ void App::forget_recent_project(const std::string& dir) {
     refresh_start_window();
 }
 
+void App::invalidate_build() {
+    build_invalidated_ = true;
+    last_build_ok_ = false;
+    pending_build_ = pending_flash_ = false;
+    build_result_.reset();
+    has_report_ = has_disasm_ = false;
+    diags_.clear();
+    build_log_.clear();
+    if (analysis_.is_open()) analysis_.close();
+}
+
+bool App::project_dirty() const {
+    for (const auto& tab : tabs_)
+        if (in_project(tab.path) && tab.editor->buf.modified()) return true;
+    return false;
+}
+
+std::map<std::string, std::int64_t> App::source_times() const {
+    std::map<std::string, std::int64_t> result;
+    for (const auto& entry : project::scan(project_dir_)) {
+        if (entry.dir) continue;
+        std::error_code ec;
+        const auto stamp = fs::last_write_time(fs::u8path(project_dir_) / fs::u8path(entry.rel), ec);
+        if (!ec) result[entry.rel] = stamp.time_since_epoch().count();
+    }
+    return result;
+}
+
+void App::check_external_files() {
+    for (auto& tab : tabs_) {
+        if (tab.path.empty()) continue;
+        editor_files::Contents disk;
+        std::string error;
+        if (!editor_files::read(tab.path, disk, error)) {
+            add_line("Ошибка чтения " + tab.path + ": " + error, Kind::Warn);
+            continue;
+        }
+        if (disk) tab.missing_notified = false;
+        if (disk == tab.baseline) { tab.ignored_external.reset(); continue; }
+        if (!disk) {
+            if (!tab.missing_notified) add_line("Файл удалён или перемещён: " + tab.path, Kind::Warn);
+            tab.missing_notified = true;
+            tab.ignored_external.reset();
+            if (!tab.editor->buf.modified()) tab.editor->buf.mark_modified();
+            continue;
+        }
+        if (disk == tab.ignored_external) continue;
+        auto& ed = *tab.editor;
+        if (ed.buf.file_text() != *disk) {
+            const std::string question = "Файл изменён извне: " + tab.path +
+                (ed.buf.modified() ? "\nОтбросить локальные правки и перечитать файл?" : "\nПеречитать файл?");
+            if (!hooks_.ask_yes_no(question)) {
+                if (!ed.buf.modified()) ed.buf.mark_modified();
+                tab.ignored_external = std::move(disk);
+                continue;
+            }
+            const auto caret = ed.buf.caret();
+            ed.hide_completions();
+            ed.clear_hover();
+            ed.buf.load(*disk);
+            ed.buf.set_caret(caret,false);
+            ed.reveal();
+        }
+        ed.buf.mark_saved();
+        tab.baseline = std::move(disk);
+        tab.ignored_external.reset();
+        drop_recovery(tab);
+    }
+    update_title();
+}
+
 bool App::open_project(const std::string& dir_in) {
-    const std::string dir = dir_in;
+    std::error_code dir_error;
+    auto absolute_dir = fs::absolute(fs::u8path(dir_in), dir_error).lexically_normal();
+    if (dir_error || dir_in.empty()) return false;
+    if (!absolute_dir.has_filename()) absolute_dir = absolute_dir.parent_path();
+    const std::string dir = absolute_dir.generic_u8string();
     project::Info info;
     std::string error;
     if (!project::read(dir, info, error)) {
@@ -736,11 +818,15 @@ bool App::open_project(const std::string& dir_in) {
     if (!confirm_all_tabs()) return false;
     lsp_stop();
     for (auto& tab : tabs_) drop_recovery(tab);
+    invalidate_build();
     reset_navigation();
+    pinout_window_.close();
     project_dir_ = dir;
     project_name_ = info.name;
     project_target_ = info.target;
     project_linker_ = info.linker;
+    local_sdk_ = info.local_sdk;
+    local_sdk_ready_ = local_sdk_ && is_file(dir + "/sdk/" + info.target + "/sdk.lock");
     project_env_ = info.env.empty() ? "debug" : info.env;
     project_envs_ = info.envs;
     target_index_ = static_cast<int>(it - targets_.begin());
@@ -772,16 +858,6 @@ bool App::open_project(const std::string& dir_in) {
     refresh_library_window();
     project_pinout_ = pinout::Pinout{};
     project_pinout_.target = project_target_;
-    project_pinout_loaded_ = false;
-    {
-        std::string pin_err;
-        const std::string pin_path = (fs::u8path(project_dir_) / "pinout.json").u8string();
-        if (is_file(pin_path) && pinout::load(pin_path, project_pinout_, pin_err)) {
-            project_pinout_loaded_ = true;
-        } else if (is_file(pin_path) && !pin_err.empty()) {
-            add_line("pinout.json: " + pin_err, Kind::Warn);
-        }
-    }
     update_title();
 
     const std::string candidates[] = {dir + "/src/main.c", dir + "/src/main.cpp", dir + "/main/main.c", dir + "/main/main.cpp", dir + "/main/app_main.c"};
@@ -791,7 +867,7 @@ bool App::open_project(const std::string& dir_in) {
 
 namespace {
 
-bool copy_template_dir(const fs::path& from, const fs::path& to, std::string& error) {
+bool copy_template_dir(const fs::path& from, const fs::path& to, std::string& error, bool bundled = false) {
     std::error_code ec;
     if (!fs::exists(from, ec) || !fs::is_directory(from, ec)) {
         error = "шаблон не найден: " + from.u8string();
@@ -802,13 +878,14 @@ bool copy_template_dir(const fs::path& from, const fs::path& to, std::string& er
     for (auto it = fs::recursive_directory_iterator(from, ec), end = fs::recursive_directory_iterator(); it != end && !ec; it.increment(ec)) {
         const fs::path rel = fs::relative(it->path(), from, ec);
         if (ec) { error = ec.message(); return false; }
+        if (bundled && (rel == "src/pin_config.c" || rel == "include/pin_config.h")) continue;
         const fs::path dst = to / rel;
         if (it->is_directory(ec)) {
             fs::create_directories(dst, ec);
             if (ec) { error = "не создана папка " + dst.u8string() + ": " + ec.message(); return false; }
         } else if (it->is_regular_file(ec)) {
             fs::create_directories(dst.parent_path(), ec);
-            fs::copy_file(it->path(), dst, fs::copy_options::overwrite_existing, ec);
+            fs::copy_file(it->path(), dst, fs::copy_options::none, ec);
             if (ec) { error = "не скопирован файл шаблона " + it->path().u8string() + ": " + ec.message(); return false; }
         }
     }
@@ -831,6 +908,18 @@ bool App::create_project(const std::string& dir) {
         return false;
     }
 
+    if (fs::is_symlink(fs::u8path(dir) / ".glitch", ec)) {
+        add_line("Создание отменено: .glitch является ссылкой", Kind::Err);
+        return false;
+    }
+    for (const char* reserved : {"project.ini", "src", "include", ".glitch/generated", "sdk", "ld", "pinout.json"}) {
+        const auto path = fs::u8path(dir) / reserved;
+        if (fs::is_symlink(path, ec) || (fs::exists(path, ec) &&
+            (!fs::is_directory(path, ec) || !fs::is_empty(path, ec)))) {
+            add_line("Создание отменено, путь уже занят: " + path.u8string(), Kind::Err);
+            return false;
+        }
+    }
     target::Target t;
     std::string terror;
     const bool loaded = target::load(target_file(targets_[target_index_]), t, terror);
@@ -847,8 +936,13 @@ bool App::create_project(const std::string& dir) {
             const fs::path src = fs::u8path(c);
             if (!fs::is_directory(src, ec)) continue;
             std::string cerr;
-            if (!copy_template_dir(src, fs::u8path(dir), cerr)) {
+            if (!copy_template_dir(src, fs::u8path(dir), cerr, true)) {
                 add_line(cerr, Kind::Err);
+                return false;
+            }
+            fs::create_directories(fs::u8path(dir) / "src/generated", ec);
+            if (ec || !pinout::generate(t, {}, dir, cerr)) {
+                add_line(ec ? ec.message() : cerr, Kind::Err);
                 return false;
             }
             templated = true;
@@ -917,6 +1011,8 @@ bool App::create_project(const std::string& dir) {
     }
 
     std::string error;
+    fs::create_directories(fs::u8path(dir) / "src/generated", ec);
+    if (ec) { add_line(ec.message(), Kind::Err); return false; }
     if (!project::make_folders(dir, error)) {
         add_line(error, Kind::Err);
         return false;
@@ -926,12 +1022,15 @@ bool App::create_project(const std::string& dir) {
     info.name = fs::u8path(dir).filename().u8string();
     info.target = targets_[target_index_];
     info.linker = project_linker;
+    info.local_sdk = loaded;
     if (!project::write(info, error)) {
         add_line(error, Kind::Err);
         return false;
     }
     add_line("Проект создан: " + dir, Kind::Ok);
-    return open_project(dir);
+    if (!open_project(dir)) return false;
+    if (loaded) prepare_sdk(t);
+    return true;
 }
 
 namespace {
@@ -1119,6 +1218,8 @@ bool App::save_tab(int index, SaveMode mode) {
     tab.path = path;
     tab.vendor.clear();
     tab.recovered_from.clear();
+    tab.missing_notified = false;
+    tab.ignored_external.reset();
     tab.baseline = bytes;
     buffer.mark_saved();
     drop_recovery(tab);
@@ -1253,7 +1354,7 @@ void App::refresh_tree() {
         entries = project::scan(project_dir_);
         target::Target t;
         std::string error;
-        if (target::load(target_file(project_target_), t, error)) {
+        if (!local_sdk_ && target::load(target_file(project_target_), t, error)) {
             const auto sdk_entries = sdk_files::tree_entries(sdk_files::list(t, sdk_for(t.name)));
             entries.insert(entries.end(), sdk_entries.begin(), sdk_entries.end());
         }
@@ -1269,7 +1370,7 @@ void App::tree_request(const TreeRequest& r) {
     if (!has_project()) return;
     const bool sdk_item = sdk_files::is_sdk_rel(r.path) || sdk_files::is_sdk_rel(r.target);
     const bool sdk_name = r.kind == TreeRequest::Kind::Create && r.path.empty() && r.name == "sdk";
-    if ((sdk_item || sdk_name) && r.kind != TreeRequest::Kind::Open) {
+    if (!local_sdk_ && (sdk_item || sdk_name) && r.kind != TreeRequest::Kind::Open) {
         add_line("Папка SDK только для чтения: переименовать, удалить и перенести нельзя", Kind::Warn);
         return;
     }
@@ -1323,7 +1424,7 @@ void App::tree_request(const TreeRequest& r) {
         case TreeRequest::Kind::Open:
             if (is_file(project_dir_ + "/" + r.path)) {
                 open_file(project_dir_ + "/" + r.path);
-            } else if (sdk_files::is_sdk_rel(r.path) && r.path.size() > 4) {
+            } else if (!local_sdk_ && sdk_files::is_sdk_rel(r.path) && r.path.size() > 4) {
                 open_sdk_file(r.path.substr(4));
             }
             break;
@@ -1388,7 +1489,7 @@ bool App::open_sdk_file(const std::string& rel, int line) {
     if (!load_project_target(t)) return false;
     const std::string copy = project_dir_ + "/sdk/" + rel;
     if (is_file(copy)) return open_file(copy, line);
-    const std::string root = sdk_for(t.name);
+    const std::string root = build_sdk(t);
     const std::string path = root + "/" + rel;
     if (root.empty() || !is_file(path)) {
         add_line("Нет файла SDK: " + rel, Kind::Err);
@@ -1446,6 +1547,7 @@ void App::select_target(int index) {
     info.name = project_name_;
     info.target = targets_[index];
     info.linker = project_linker_;
+    info.local_sdk = local_sdk_;
     info.env = project_env_;
     info.envs = project_envs_;
     std::string error;
@@ -1456,7 +1558,13 @@ void App::select_target(int index) {
     }
     target_index_ = index;
     lsp_stop();
+    invalidate_build();
+    pinout_window_.close();
+    project_pinout_ = {};
     project_target_ = targets_[index];
+    target::Target t;
+    if (load_project_target(t)) prepare_sdk(t);
+    refresh_tree();
     if (readiness_window_.is_open()) refresh_readiness_window();
     add_line("Цель проекта: " + project_target_, Kind::Info);
 }
@@ -1482,15 +1590,56 @@ void App::toggle_theme() {
 }
 
 void App::set_sdk(const std::string& name, const std::string& path) {
-    if (name == project_target_) lsp_stop();
+    if (name == project_target_) { lsp_stop(); invalidate_build(); }
     settings_.set("sdk." + name, path);
+    if (has_project() && name == project_target_) {
+        target::Target t;
+        if (load_project_target(t)) prepare_sdk(t);
+        refresh_tree();
+    }
     save_settings();
     refresh_settings_window();
 }
 
-bool App::sdk_ready(const target::Target& t, std::string& reason) const {
+bool App::uses_local_sdk(const target::Target& t) const {
+    return has_project() && local_sdk_ && project_target_ == t.name && project_linker_.empty()
+        && !t.sdk.kind.empty();
+}
+
+std::string App::build_sdk(const target::Target& t) const {
+    return uses_local_sdk(t) ? project_dir_ + "/sdk/" + t.name : sdk_for(t.name);
+}
+
+bool App::prepare_sdk(const target::Target& t) {
+    local_sdk_ready_ = uses_local_sdk(t) && is_file(build_sdk(t) + "/sdk.lock");
+    if (!uses_local_sdk(t) || local_sdk_ready_) return true;
+    const auto cache = sdk_for(t.name);
+    if (!is_dir(cache) && !is_dir(build_sdk(t))) return true; // SDK download is offered on build.
+    std::string error;
+    if (t.engine == "esp-idf") {
+        start_op(Op::CopySdk, [t, cache, dir = project_dir_](const job::Log& log) {
+            log("Копирование компонентов ESP-IDF в sdk/" + t.name);
+            std::string message;
+            if (sdk_files::install(t, cache, "", dir, message)) return 0;
+            log(message);
+            return 1;
+        });
+        return false;
+    }
+    if (!sdk_files::install(t, cache, target_dir(t.name), project_dir_, error)) {
+        add_line(error, Kind::Err);
+        return false;
+    }
+    lsp_stop();
+    refresh_tree();
+    local_sdk_ready_ = true;
+    add_line("SDK скопирован в проект: sdk/" + t.name, Kind::Ok);
+    return true;
+}
+
+bool App::sdk_ready(const target::Target& t, std::string& reason, bool cache) const {
     if (t.sdk.kind.empty()) return true;
-    const std::string root = sdk_for(t.name);
+    const std::string root = cache ? sdk_for(t.name) : build_sdk(t);
     if (root.empty()) {
         reason = "SDK для " + t.name + " не загружен";
         return false;
@@ -1501,7 +1650,7 @@ bool App::sdk_ready(const target::Target& t, std::string& reason) const {
     }
     if (!t.linker_script.empty()) {
         const bool in_sdk = is_file(root + "/" + t.linker_script);
-        const bool in_target = is_file(target_dir(t.name) + "/" + t.linker_script);
+        const bool in_target = (cache || !uses_local_sdk(t)) && is_file(target_dir(t.name) + "/" + t.linker_script);
         if (!in_sdk && !in_target) {
             reason = "SDK для " + t.name + " не найден по пути " + root;
             return false;
@@ -1530,6 +1679,7 @@ void App::set_build_env(const std::string& env) {
         return;
     }
     lsp_stop();
+    invalidate_build();
     project_env_ = info.env;
     project_envs_ = info.envs;
     add_line("Конфигурация: " + project_env_, Kind::Info);
@@ -1649,7 +1799,7 @@ std::vector<ChipCard> App::chip_cards() const {
         }
         c.probes = t.debug_probe;
         c.sdk = t.sdk.kind.empty() ? std::string("не требуется") : std::string("скачается при сборке при необходимости");
-        if (target::download_for_this_os(t) != nullptr) c.toolchain = t.prefix + " (скачается при сборке)";
+        if (compiler_download_available(t)) c.toolchain = t.prefix + " (скачается при сборке)";
         else c.toolchain = t.prefix.empty() ? std::string("не указан") : t.prefix;
         c.provenance = t.provenance.empty() ? std::string("не указан") : t.provenance;
         out.push_back(c);
@@ -1737,53 +1887,50 @@ void App::open_pinout_window() {
         add_line("У цели " + t.name + " нет описания пинов (pins в JSON). Можно добавить позже.", Kind::Warn);
         // Still open window to show the message.
     }
+    if (pinout_window_.is_open()) { SDL_RaiseWindow(pinout_window_.window()); return; }
+    auto snapshot = std::make_shared<editor_files::Contents>();
+    const auto path = project_dir_ + "/pinout.json";
+    std::string load_error;
+    if (is_file(path) && !pinout::load(path, project_pinout_, load_error, snapshot.get())) {
+        add_line(load_error, Kind::Err);
+        return;
+    }
+    if (!*snapshot) project_pinout_ = {};
+    if (project_pinout_.target.empty()) project_pinout_.target = t.name;
     if (!pinout_window_.open(ui_.palette, fonts_)) {
         add_line("Не открылось окно пинов", Kind::Err);
         return;
     }
-    if (!project_pinout_loaded_) {
-        project_pinout_.target = t.name;
-        project_pinout_loaded_ = true;
-    }
     pinout_window_.set_data(t, project_pinout_);
-    pinout_window_.set_handlers(
-        [this](const pinout::Pinout& p) {
-            project_pinout_ = p;
-            std::string err;
-            const std::string path = (fs::u8path(project_dir_) / "pinout.json").u8string();
-            if (pinout::save(path, project_pinout_, err)) {
-                add_line("pinout.json сохранён", Kind::Ok);
-            } else {
-                add_line("pinout.json: " + err, Kind::Err);
-            }
-            // Also generate pin_config.h/.c on save so the user doesn't need a separate step.
-            target::Target tt;
-            if (load_project_target(tt)) {
-                const auto issues = pinout::validate(tt, project_pinout_);
-                if (!issues.empty()) add_line("Пины: " + pinout::format_issues(issues), Kind::Warn);
-                std::string gen_err;
-                if (pinout::generate(tt, project_pinout_, project_dir_, gen_err)) {
-                    add_line("Сгенерированы include/pin_config.h и src/pin_config.c", Kind::Ok);
-                } else {
-                    add_line("Генерация пинов: " + gen_err, Kind::Err);
-                }
-            }
-            refresh_tree();
-        },
-        [this](const pinout::Pinout& p) {
-            project_pinout_ = p;
-            target::Target tt;
-            if (!load_project_target(tt)) return;
-            const auto issues = pinout::validate(tt, project_pinout_);
-            if (!issues.empty()) add_line("Пины: " + pinout::format_issues(issues), Kind::Warn);
-            std::string err;
-            if (pinout::generate(tt, project_pinout_, project_dir_, err)) {
-                add_line("Сгенерированы include/pin_config.h и src/pin_config.c", Kind::Ok);
-                refresh_tree();
-            } else {
-                add_line("Генерация пинов: " + err, Kind::Err);
-            }
-        });
+    auto generate = [this, snapshot](const pinout::Pinout& p, bool save) -> std::string {
+        target::Target tt;
+        if (!load_project_target(tt) || (!p.target.empty() && tt.name != p.target))
+            return "Проверьте цель проекта";
+        for (const auto& tab : tabs_) {
+            if (!tab.editor->buf.modified() || !in_project(tab.path)) continue;
+            const auto rel = rel_path(tab.path);
+            if (rel == "src/generated/pin_config.c" || rel == "src/pin_config.c" ||
+                rel == "include/pin_config.h" || (save && rel == "pinout.json"))
+                return "Есть несохранённые изменения в " + rel;
+        }
+        std::string err;
+        if (save && !pinout::save(project_dir_ + "/pinout.json", p, err, snapshot.get())) {
+            add_line("pinout.json: " + err, Kind::Err);
+            return "Ошибка сохранения pinout.json";
+        }
+        project_pinout_ = p;
+        const auto issues = pinout::validate(tt, p);
+        if (!issues.empty()) add_line("Пины: " + pinout::format_issues(issues), Kind::Warn);
+        if (!pinout::generate(tt, p, project_dir_, err)) {
+            add_line("Генерация пинов: " + err, Kind::Err);
+            return save ? "Настройки сохранены, код не обновлён. См. вывод" : "Код не обновлён. См. вывод";
+        }
+        refresh_tree();
+        add_line("Сгенерированы pin_config.h и pin_config.c", Kind::Ok);
+        return save ? "Сохранено и сгенерировано" : "Сгенерировано";
+    };
+    pinout_window_.set_handlers([generate](const auto& p) { return generate(p, true); },
+                                [generate](const auto& p) { return generate(p, false); });
 }
 
 void App::refresh_probe_window() {
@@ -1845,7 +1992,7 @@ void App::refresh_readiness_window() {
     s.project_name = project_name_;
     s.project_target = project_target_;
     s.sdk_required = !t.sdk.kind.empty();
-    s.sdk_path = sdk_for(name);
+    s.sdk_path = build_sdk(t);
     std::string reason;
     s.sdk_ok = sdk_ready(t, reason);
     s.sdk_reason = reason;
@@ -1853,7 +2000,7 @@ void App::refresh_readiness_window() {
     s.compiler_dir = compiler_dir(t, toolchain_dir(t.prefix));
     s.compiler_ok = toolchain::available(s.compiler_dir, t.prefix);
     if (s.compiler_ok) s.compiler_version = toolchain::version(s.compiler_dir, t.prefix);
-    s.compiler_download = target::download_for_this_os(t) != nullptr || !t.compiler_tool.empty();
+    s.compiler_download = compiler_download_available(t);
     s.backends = readiness::backend_statuses(t);
     s.selected_backend = settings_.get("flash.backend");
     if (s.selected_backend.empty()) s.selected_backend = flash::default_backend(t);
@@ -2175,7 +2322,7 @@ void App::refresh_flash_window() {
                     }
                 }
             }
-        } else if (build_result_) {
+        } else if (last_build_ok_ && build_result_) {
             auto add = [&](const std::string& name, const std::string& file) {
                 if (file.empty()) return;
                 std::error_code ec;
@@ -2219,7 +2366,7 @@ void App::apply_flash_window_settings() {
 }
 
 bool App::fill_flash_image(flash::Request& req) {
-    if (!build_result_) return false;
+    if (!last_build_ok_ || !build_result_) return false;
     req.image.elf = build_result_->elf;
     req.image.hex = build_result_->hex;
     req.image.bin = build_result_->bin;
@@ -2421,13 +2568,14 @@ void App::flash_window_action(FlashWindow::Action action) {
 }
 
 void App::flush() {
-    if (!has_project()) {
-        add_line("Сначала откройте или создайте проект", Kind::Warn);
-        return;
-    }
-    if (!last_build_ok_ || !build_result_) {
-        pending_flash_ = true;
-        build();
+    build(true);
+}
+
+void App::flash_built_image() {
+    if (!last_build_ok_ || !build_result_ || !has_project()) return;
+    if (project_dirty() || flash_sources_ != source_times()) {
+        invalidate_build();
+        add_line("Проект изменился во время сборки. Прошивка отменена. Повторите команду.", Kind::Warn);
         return;
     }
     flash::Request req;
@@ -2622,7 +2770,7 @@ void App::choose_toolchain(const std::string& name) {
     refresh_settings_window();
 }
 
-void App::build() {
+void App::build(bool flash_after) {
     if (!has_project()) {
         add_line("Сначала откройте или создайте проект", Kind::Warn);
         return;
@@ -2637,12 +2785,24 @@ void App::build() {
     if (!load_project_target(t)) return;
 
     std::string reason;
+    if (!prepare_sdk(t)) {
+        if (op_ == Op::CopySdk) {
+            pending_build_ = true;
+            pending_flash_ = flash_after;
+        }
+        return;
+    }
     // A project with its own linker script (generated without a template) builds without the SDK.
     if (project_linker_.empty() && !sdk_ready(t, reason)) {
+        if (uses_local_sdk(t) && is_file(build_sdk(t) + "/sdk.lock")) {
+            add_line(t.engine == "esp-idf" ? reason : "В локальном SDK отсутствует скрипт линковщика: " + t.linker_script, Kind::Err);
+            return;
+        }
         add_line(reason + ". Загрузите SDK: меню «Проект» → «Загрузить SDK» или настройки → SDK.", Kind::Warn);
         if (hooks_.ask_yes_no("SDK для " + t.name + " не загружен. Загрузить его сейчас?")) {
             pending_build_ = true;
             fetch_sdk(t.name);
+            pending_flash_ = flash_after && pending_build_ && op_ == Op::Fetch;
         } else {
             pending_flash_ = false;
         }
@@ -2651,16 +2811,23 @@ void App::build() {
     if (!toolchain::available(compiler_dir(t, toolchain_dir(t.prefix)), t.prefix)) {
         add_line("Компилятор не найден: " + toolchain::tool_name(t.prefix, "gcc")
                      + ". Укажите папку в настройках (Компилятор) или скачайте компилятор.", Kind::Warn);
-        const target::Download* dl = target::download_for_this_os(t);
-        if (dl && hooks_.ask_yes_no("Компилятор " + toolchain::tool_name(t.prefix, "gcc") + " не найден. Скачать?")) {
+        if (compiler_download_available(t) && hooks_.ask_yes_no("Компилятор " + toolchain::tool_name(t.prefix, "gcc") + " не найден. Скачать?")) {
             pending_build_ = true;
             download_toolchain(t.name);
+            pending_flash_ = flash_after && pending_build_ && op_ == Op::Toolchain;
         } else {
             pending_flash_ = false;
         }
         return;
     }
     if (settings_.get("build.save_before", "1") == "1" && !save_project_tabs()) return;
+    if (flash_after && project_dirty()) {
+        add_line("Сохраните изменения перед прошивкой.", Kind::Warn);
+        return;
+    }
+    build_invalidated_ = false;
+    flash_sources_.clear();
+    if (flash_after) flash_sources_ = source_times();
 
     diags_.clear();
     last_build_ok_ = false;
@@ -2676,7 +2843,7 @@ void App::build() {
     if (t.engine == "esp-idf") {
         espbuild::Options options;
         options.target_dir = target_dir(t.name);
-        options.idf_root = sdk_for(t.name);
+        options.idf_root = build_sdk(t);
         options.toolchain_dir = toolchain_dir(t.prefix);
         if (!t.compiler_tool.empty()) {
             // The compiler from tools/manifest.json, when it is installed, is the one the build uses.
@@ -2719,13 +2886,14 @@ void App::build() {
             }
             return rc;
         });
-        if (started && analysis_.is_open()) analysis_.set_disasm_loading(true);
+        if (started) pending_flash_ = flash_after;
+    if (started && analysis_.is_open()) analysis_.set_disasm_loading(true);
         return;
     }
 
     builder::Request req;
     req.target = t;
-    req.sdk_root = sdk_for(t.name);
+    req.sdk_root = build_sdk(t);
     req.target_dir = target_dir(t.name);
     req.project_dir = project_dir_;
     req.project_linker = project_linker_;
@@ -2742,6 +2910,7 @@ void App::build() {
         if (rc == 0) *result = r;
         return rc;
     });
+    if (started) pending_flash_ = flash_after;
     if (started && analysis_.is_open()) analysis_.set_disasm_loading(true);
 }
 
@@ -2821,11 +2990,11 @@ std::vector<TargetInfo> App::target_infos() const {
         info.sdk_path = sdk_for(name);
         info.sdk_required = !t.sdk.kind.empty();
         std::string reason;
-        info.sdk_ok = sdk_ready(t, reason);
+        info.sdk_ok = sdk_ready(t, reason, true);
         info.toolchain_dir = compiler_dir(t, toolchain_dir(t.prefix));
         info.toolchain_ok = toolchain::available(info.toolchain_dir, t.prefix);
         if (info.toolchain_ok) info.toolchain_version = toolchain::version(info.toolchain_dir, t.prefix);
-        info.can_download = target::download_for_this_os(t) != nullptr;
+        info.can_download = compiler_download_available(t);
         out.push_back(info);
     }
     return out;
@@ -2867,6 +3036,8 @@ void App::apply_settings(const SettingsWindow::Values& values) {
     for (const auto& [key, value] : values) {
         const bool ours = key.rfind("toolchain.", 0) == 0 || key.rfind("build.", 0) == 0 ||
                           key.rfind("ui.", 0) == 0 || key.rfind("flash.", 0) == 0;
+        if ((key.rfind("build.",0)==0 || key.rfind("toolchain.",0)==0) && settings_.get(key) != value)
+            invalidate_build();
         if (ours && key != "ui.light") settings_.set(key, value);
     }
     const auto light = values.find("ui.light");
@@ -3009,6 +3180,8 @@ void App::finish_op() {
                                                 : "Операция";
         add_line(std::string(what) + (timed_out ? " прервана: таймаут" : " отменена"),
                  timed_out ? Kind::Err : Kind::Warn);
+    } else if (op == Op::Build && build_invalidated_) {
+        add_line("Проект или параметры изменились. Результат сборки отброшен.", Kind::Warn);
     } else if (op == Op::Build) {
         if (code == 0) {
             last_build_ok_ = true;
@@ -3028,7 +3201,7 @@ void App::finish_op() {
                 add_line("Сборка не удалась, ошибок: " + std::to_string(errors), Kind::Err);
             }
         }
-        if (then_flash && code == 0) flush();
+        if (then_flash && code == 0) flash_built_image();
     } else if (op == Op::Flash) {
         add_line(code == 0 ? "Прошивка завершена" : "Прошивка не удалась", code == 0 ? Kind::Ok : Kind::Err);
         flash_window_.set_status(code == 0 ? "прошивка завершена" : "прошивка не удалась");
@@ -3065,11 +3238,22 @@ void App::finish_op() {
     } else if (op == Op::Reset) {
         add_line(code == 0 ? "Готово" : "Сброс не удался", code == 0 ? Kind::Ok : Kind::Err);
         flash_window_.set_status(code == 0 ? "сброс выполнен" : "сброс не удался");
+    } else if (op == Op::CopySdk) {
+        if (code == 0) {
+            local_sdk_ready_ = local_sdk_ && is_file(project_dir_ + "/sdk/" + project_target_ + "/sdk.lock");
+            refresh_tree();
+            lsp_stop();
+            add_line("Копирование SDK завершено", Kind::Ok);
+            if (then_build) build(then_flash);
+        }
     } else if (op == Op::Fetch) {
         if (code == 0 && fetch_root_ && !fetch_root_->empty()) {
             set_sdk(pending_target_, *fetch_root_);
             add_line("SDK для " + pending_target_ + " готов: " + *fetch_root_, Kind::Ok);
-            if (then_build) build();
+            if (op_ == Op::CopySdk) {
+                pending_build_ = then_build;
+                pending_flash_ = then_flash;
+            } else if (then_build) build(then_flash);
         } else {
             add_line("Не удалось загрузить SDK для " + pending_target_, Kind::Err);
         }
@@ -3081,7 +3265,7 @@ void App::finish_op() {
             settings_window_.set_value(key, *toolchain_bin_);
             add_line("Компилятор установлен: " + *toolchain_bin_, Kind::Ok);
             refresh_settings_window();
-            if (then_build) build();
+            if (then_build) build(then_flash);
         } else {
             add_line("Компилятор не установлен", Kind::Err);
         }
@@ -3220,7 +3404,7 @@ void App::run_menu_action(int action) {
         case MenuAction::Signature: lsp_signature(); break;
         case MenuAction::Fix: lsp_fix(); break;
         case MenuAction::Hover: lsp_hover(); break;
-        case MenuAction::FindInProject: sidebar_mode_ = SidebarMode::Search; sidebar_search_focus_ = true; if (tree_collapsed_) { tree_collapsed_ = false; tree_w_ = tree_w_saved_; } break;
+        case MenuAction::FindInProject: focus_search(); break;
         case MenuAction::ViewAnalysis: open_analysis(); break;
         case MenuAction::ViewProblems: panel_tab_ = PanelTab::Problems; open_problems_window(); break;
         case MenuAction::ViewMonitor: open_monitor_window(); break;
@@ -3259,7 +3443,7 @@ void App::run_menu_action(int action) {
         case MenuAction::Probes: scan_probes(); open_probe_window(); break;
         case MenuAction::FlashPanel: open_flash_window(); break;
         case MenuAction::Libraries: open_library_window(); break;
-        case MenuAction::SearchProject: sidebar_mode_ = SidebarMode::Search; sidebar_search_focus_ = true; if (tree_collapsed_) { tree_collapsed_ = false; tree_w_ = tree_w_saved_; } break;
+        case MenuAction::SearchProject: focus_search(); break;
         case MenuAction::SaveLog: save_console_log(); break;
         case MenuAction::CopyLog: copy_console_log(); break;
     }
@@ -3447,6 +3631,16 @@ void App::draw_sidebar() {
     tree_.draw(ui_, fonts_, body, project_name_, active_rel());
 }
 
+void App::focus_search() {
+    close_find_bar();
+    tree_.set_focus(false);
+    debug_panel_.blur();
+    current_editor().hide_completions();
+    sidebar_mode_ = SidebarMode::Search;
+    sidebar_search_focus_ = true;
+    if (tree_collapsed_) { tree_collapsed_ = false; tree_w_ = tree_w_saved_; }
+}
+
 void App::draw_search_sidebar() {
     const ui::Rect r = layout_.tree;
     const ui::Rect body{r.x, r.y + 34.0f, r.w, r.h - 34.0f};
@@ -3468,7 +3662,8 @@ void App::draw_search_sidebar() {
                   x, qbox.y+5, text.empty() ? ui_.palette.text_dim : ui_.palette.text);
     if (sidebar_search_focus_) ui::fill_rect(ui_, {x+caret,qbox.y+5,1,18},ui_.palette.text);
     clear_clip();
-    if (ui_.input.pressed) sidebar_search_focus_ = ui::contains(qbox,ui_.input.mouse_x,ui_.input.mouse_y);
+    if (ui_.input.pressed && !ui::contains(layout_.sidebar_search_tab,ui_.input.mouse_x,ui_.input.mouse_y))
+        sidebar_search_focus_ = ui::contains(qbox,ui_.input.mouse_x,ui_.input.mouse_y);
     if (ui::button(ui_, "sb_search", btn, "Найти")) sidebar_search();
     if (ui::toggle_button(ui_, "sb_case", case_r, "Aa", sidebar_case_)) sidebar_case_ = !sidebar_case_;
     ui::draw_text(ui_,fonts_.regular,sidebar_status_,body.x+8,body.y+72,ui_.palette.text_dim);
@@ -3874,7 +4069,9 @@ void App::draw_status() {
     }
     const std::string name = has_project() ? project_target_ : (targets_.empty() ? std::string() : targets_[target_index_]);
     const std::string sdk = name.empty() ? std::string() : sdk_for(name);
-    text += "   SDK: " + (sdk.empty() ? std::string("не загружен") : tail_path(sdk));
+    if (local_sdk_ && local_sdk_ready_)
+        text += "   SDK: sdk/" + name;
+    else text += "   SDK: " + (sdk.empty() ? std::string("не загружен") : tail_path(sdk));
     if (busy()) text += "   идёт операция...";
     const float ty = r.y + (r.h - ui::text_height(fonts_.regular)) / 2;
     float right = r.x + r.w - 10;
@@ -4040,7 +4237,7 @@ void App::lsp_start() {
     } else {
         builder::Request req;
         req.target = t;
-        req.sdk_root = sdk_for(t.name);
+        req.sdk_root = build_sdk(t);
         req.target_dir = target_dir(t.name);
         req.project_dir = project_dir_;
         req.project_linker = project_linker_;
@@ -4500,6 +4697,7 @@ void App::handle_event(const SDL_Event& e) {
             if (confirm_all_tabs()) quit_ = true;
             break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            check_external_files();
             refresh_tree();
             break;
         case SDL_EVENT_WINDOW_RESIZED:
@@ -4546,8 +4744,7 @@ void App::handle_event(const SDL_Event& e) {
             if (ctrl && key == SDLK_SPACE) {
                 if (shift) lsp_signature(); else lsp_completion();
             } else if (ctrl && shift && key == SDLK_F) {
-                sidebar_mode_ = SidebarMode::Search;
-                sidebar_search_focus_ = true;
+                focus_search();
                 sidebar_query_.set(sidebar_query_.text(),true);
                 if (tree_collapsed_) { tree_collapsed_ = false; tree_w_ = tree_w_saved_; }
             } else if (ctrl && key == SDLK_P) {
@@ -4607,7 +4804,9 @@ void App::handle_event(const SDL_Event& e) {
                 if (editor_active()) lsp_definition(current_editor().buf.caret());
             } else if (debug_key_event(e)) {
                 // consumed by the debugger: F5..F11 and the console field
-            } else if (!tree_.key(e.key.key, mod) && editor_active() && !tree_.has_focus()) {
+            } else if (sidebar_mode_ == SidebarMode::Project && !tree_collapsed_ && tree_.key(e.key.key, mod)) {
+                break;
+            } else if (editor_active() && !tree_.has_focus() && !sidebar_search_focus_) {
                 current_editor().key(e.key.key, mod);
             }
             break;
@@ -4643,13 +4842,17 @@ void App::handle_event(const SDL_Event& e) {
             if (e.button.button == SDL_BUTTON_LEFT && splitter_press(e.button.x, e.button.y)) break;
             if (sidebar_mode_ == SidebarMode::Project && !tree_collapsed_ &&
                 tree_.mouse_down(e.button.x, e.button.y, e.button.button)) break;
+            if (ui::contains(layout_.tabs,e.button.x,e.button.y)) {
+                sidebar_search_focus_ = false;
+                tree_.set_focus(false);
+            }
             if (tab_click(e.button.x, e.button.y, e.button.button)) break;
             if (e.button.button != SDL_BUTTON_LEFT) break;
             if (ui::contains(layout_.panel_output_tab, e.button.x, e.button.y)) { panel_tab_ = PanelTab::Output; break; }
             if (ui::contains(layout_.panel_problems_tab, e.button.x, e.button.y)) { panel_tab_ = PanelTab::Problems; break; }
             if (ui::contains(layout_.panel_monitor_tab, e.button.x, e.button.y)) { panel_tab_ = PanelTab::Monitor; if (console_collapsed_) { console_collapsed_ = false; console_h_ = console_h_saved_; } break; }
             if (ui::contains(layout_.sidebar_project_tab, e.button.x, e.button.y)) { sidebar_mode_ = SidebarMode::Project; sidebar_search_focus_ = false; break; }
-            if (ui::contains(layout_.sidebar_search_tab, e.button.x, e.button.y)) { sidebar_mode_ = SidebarMode::Search; sidebar_search_focus_ = true; break; }
+            if (ui::contains(layout_.sidebar_search_tab, e.button.x, e.button.y)) { focus_search(); break; }
             if (ui::contains(layout_.editor, e.button.x, e.button.y) || ui::contains(layout_.tabs, e.button.x, e.button.y)) sidebar_search_focus_ = false;
             if (panel_tab_ == PanelTab::Problems) {
                 for (const auto& [row, d] : problem_hits_) {

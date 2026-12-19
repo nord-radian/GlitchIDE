@@ -43,8 +43,8 @@ bool LineEdit::key(SDL_Keycode key, SDL_Keymod mod) {
             return true;
         case SDLK_X:
             if (!ctrl) return false;
-            SDL_SetClipboardText(buf_.selected_text().c_str());
-            buf_.backspace();
+            if (buf_.has_selection() && SDL_SetClipboardText(buf_.selected_text().c_str()))
+                buf_.backspace();
             return true;
         case SDLK_V: {
             if (!ctrl) return false;

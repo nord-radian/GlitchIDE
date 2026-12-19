@@ -128,6 +128,9 @@ public:
         for (cmake::Component& c : build) {
             cmake::Component full;
             if (!session_.component(c.dir, full, error)) return false;
+            // A second CMake evaluation derives the name from the directory again.
+            // Keep the resolved identity so src/ is compiled only as the main component.
+            if (c.name == main_) full.name = main_;
             c = full;
         }
         return true;

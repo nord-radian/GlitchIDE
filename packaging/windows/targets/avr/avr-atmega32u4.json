@@ -1,0 +1,374 @@
+{
+  "id": "avr-atmega32u4",
+  "template": "avr",
+  "vendor": "Microchip/Atmel",
+  "family": "ATmega",
+  "mcu": "ATmega32U4",
+  "core": "AVR",
+  "toolchain": {
+    "prefix": "avr-",
+    "tool": "avr-gcc",
+    "std": "gnu11",
+    "download": {
+      "linux": {
+        "url": "https://github.com/ZakKemble/avr-gcc-build/releases/download/v16.1.0-1/avr-gcc-16.1.0-x64-linux.tar.bz2",
+        "archive": ".tar.bz2"
+      },
+      "windows": {
+        "url": "https://github.com/ZakKemble/avr-gcc-build/releases/download/v16.1.0-1/avr-gcc-16.1.0-x64-windows.zip",
+        "archive": ".zip"
+      }
+    }
+  },
+  "arch_flags": [
+    "-mmcu=atmega32u4"
+  ],
+  "defines": [
+    "F_CPU=16000000UL"
+  ],
+  "c_flags": [
+    "-Wextra",
+    "-fno-builtin"
+  ],
+  "include_dirs": [],
+  "sources": [],
+  "link_flags": [
+    "-mmcu=atmega32u4"
+  ],
+  "linker_script": "",
+  "app_main": "",
+  "profiles": {
+    "release": {
+      "opt": "-Os"
+    }
+  },
+  "memory": {
+    "FLASH": {
+      "origin": "0x0000",
+      "length": "0x8000"
+    },
+    "RAM": {
+      "origin": "0x800100",
+      "length": "0xa00"
+    }
+  },
+  "avrdude": {
+    "programmer": "arduino",
+    "part": "m32u4",
+    "baud": 115200
+  },
+  "pins": [
+    {
+      "name": "PB0",
+      "port": "B",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SS",
+        "PCINT0"
+      ]
+    },
+    {
+      "name": "PB1",
+      "port": "B",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT1",
+        "SCLK"
+      ]
+    },
+    {
+      "name": "PB2",
+      "port": "B",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PDI",
+        "PCINT2",
+        "MOSI"
+      ]
+    },
+    {
+      "name": "PB3",
+      "port": "B",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PDO",
+        "PCINT3",
+        "MISO"
+      ]
+    },
+    {
+      "name": "PB4",
+      "port": "B",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT4",
+        "ADC11",
+        "ADC"
+      ],
+      "adc_channel": 11
+    },
+    {
+      "name": "PB5",
+      "port": "B",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT5",
+        "OC1A",
+        "PWM",
+        "OC4B"
+      ]
+    },
+    {
+      "name": "PB6",
+      "port": "B",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT6",
+        "OC1B",
+        "PWM",
+        "OC4B"
+      ]
+    },
+    {
+      "name": "PB7",
+      "port": "B",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "PCINT7",
+        "OC0A",
+        "OC1C",
+        "PWM",
+        "RTS"
+      ]
+    },
+    {
+      "name": "PC6",
+      "port": "C",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "OC3A",
+        "PWM"
+      ]
+    },
+    {
+      "name": "PC7",
+      "port": "C",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ICP3",
+        "CLK0",
+        "OC4A"
+      ]
+    },
+    {
+      "name": "PD0",
+      "port": "D",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "OC0B",
+        "SCL",
+        "INT0"
+      ]
+    },
+    {
+      "name": "PD1",
+      "port": "D",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "SDA",
+        "INT1"
+      ]
+    },
+    {
+      "name": "PD2",
+      "port": "D",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "RXD1",
+        "INT2"
+      ]
+    },
+    {
+      "name": "PD3",
+      "port": "D",
+      "index": 3,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "TXD1",
+        "INT3"
+      ]
+    },
+    {
+      "name": "PD4",
+      "port": "D",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ICP1",
+        "ADC8",
+        "ADC"
+      ],
+      "adc_channel": 8
+    },
+    {
+      "name": "PD5",
+      "port": "D",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "XCK1",
+        "CTS"
+      ]
+    },
+    {
+      "name": "PD6",
+      "port": "D",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "T1",
+        "OC4D",
+        "ADC9",
+        "ADC"
+      ],
+      "adc_channel": 9
+    },
+    {
+      "name": "PD7",
+      "port": "D",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "T0",
+        "OC4D",
+        "ADC10",
+        "ADC"
+      ],
+      "adc_channel": 10
+    },
+    {
+      "name": "PE2",
+      "port": "E",
+      "index": 2,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "HWB"
+      ]
+    },
+    {
+      "name": "PE6",
+      "port": "E",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "INT6",
+        "AIN0"
+      ]
+    },
+    {
+      "name": "PF0",
+      "port": "F",
+      "index": 0,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC0",
+        "ADC"
+      ],
+      "adc_channel": 0
+    },
+    {
+      "name": "PF1",
+      "port": "F",
+      "index": 1,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC1",
+        "ADC"
+      ],
+      "adc_channel": 1
+    },
+    {
+      "name": "PF4",
+      "port": "F",
+      "index": 4,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC4",
+        "ADC"
+      ],
+      "adc_channel": 4
+    },
+    {
+      "name": "PF5",
+      "port": "F",
+      "index": 5,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC5",
+        "ADC"
+      ],
+      "adc_channel": 5
+    },
+    {
+      "name": "PF6",
+      "port": "F",
+      "index": 6,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC6",
+        "ADC"
+      ],
+      "adc_channel": 6
+    },
+    {
+      "name": "PF7",
+      "port": "F",
+      "index": 7,
+      "functions": [
+        "GPIO_Input",
+        "GPIO_Output",
+        "ADC7",
+        "ADC"
+      ],
+      "adc_channel": 7
+    }
+  ]
+}

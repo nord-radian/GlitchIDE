@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include "json.hpp"
+#include "editor_files.hpp"
 
 namespace fs = std::filesystem;
 
@@ -91,7 +92,7 @@ int index_of(const target::Pin& p) {
     return std::atoi(p.name.c_str() + i);
 }
 
-void write_json(const std::string& path, const Pinout& p, std::ofstream& out) {
+void write_json(const std::string& path, const Pinout& p, std::ostream& out) {
     (void)path;
     out << "{\n";
     out << "  \"target\": \"" << escaped(p.target) << "\",\n";
@@ -105,6 +106,9 @@ void write_json(const std::string& path, const Pinout& p, std::ofstream& out) {
         out << ", \"pull\": \"" << escaped(a.pull) << "\"";
         out << ", \"speed\": \"" << escaped(a.speed) << "\"";
         out << ", \"label\": \"" << escaped(a.label) << "\"";
+        if (!a.baud.empty()) out << ", \"baud\": \"" << escaped(a.baud) << "\"";
+        if (!a.drive.empty()) out << ", \"drive\": \"" << escaped(a.drive) << "\"";
+        if (!a.initial.empty()) out << ", \"initial\": \"" << escaped(a.initial) << "\"";
         out << ", \"locked\": " << (a.locked ? "true" : "false");
         out << "}";
         if (i + 1 < p.pins.size()) out << ",";
@@ -310,7 +314,7 @@ void gen_stm32f1(GenCtx& g, const target::Target& t, const Pinout& p) {
         if (mode == "output") {
             cnf_mode = 0x2; // CNF=00 MODE=10 (2MHz push-pull)
             if (lower(a.speed) == "high") cnf_mode = 0x3;
-            else if (lower(a.speed) == "low") cnf_mode = 0x1;
+            else if (lower(a.speed) == "medium" || lower(a.speed) == "med") cnf_mode = 0x1;
         } else if (mode == "analog") {
             cnf_mode = 0x0;
         } else if (mode == "input") {
@@ -325,6 +329,7 @@ void gen_stm32f1(GenCtx& g, const target::Target& t, const Pinout& p) {
             if (is_output_fn(a.function)) {
                 cnf_mode = 0xA; // CNF=10 MODE=10 AF push-pull 2MHz
                 if (lower(a.speed) == "high") cnf_mode = 0xB;
+                else if (lower(a.speed) == "medium" || lower(a.speed) == "med") cnf_mode = 0x9;
             } else {
                 cnf_mode = 0x4; // AF input floating
             }
@@ -388,7 +393,7 @@ void gen_stm32f4(GenCtx& g, const target::Target& t, const Pinout& p) {
         std::snprintf(buf, sizeof buf, "    %s->MODER &= ~(3u << %d);\n", gp.c_str(), shift2);
         g.c += buf;
         if (moder != 0) {
-            std::snprintf(buf, sizeof buf, "    %s->MODER |= (%u << %d);\n", gp.c_str(), moder, shift2);
+            std::snprintf(buf, sizeof buf, "    %s->MODER |= (%uu << %d);\n", gp.c_str(), moder, shift2);
             g.c += buf;
         }
 
@@ -399,14 +404,15 @@ void gen_stm32f4(GenCtx& g, const target::Target& t, const Pinout& p) {
         // OSPEEDR
         unsigned speed = 0; // low
         const std::string sp = lower(a.speed);
-        if (sp == "medium" || sp == "med") speed = 1u;
+        if (sp == "low") speed = 0u;
+        else if (sp == "medium" || sp == "med") speed = 1u;
         else if (sp == "high") speed = 2u;
         else if (sp == "very_high" || sp == "veryhigh") speed = 3u;
         else if (mode == "output" || mode == "af") speed = 1u; // reasonable default
         std::snprintf(buf, sizeof buf, "    %s->OSPEEDR &= ~(3u << %d);\n", gp.c_str(), shift2);
         g.c += buf;
         if (speed != 0) {
-            std::snprintf(buf, sizeof buf, "    %s->OSPEEDR |= (%u << %d);\n", gp.c_str(), speed, shift2);
+            std::snprintf(buf, sizeof buf, "    %s->OSPEEDR |= (%uu << %d);\n", gp.c_str(), speed, shift2);
             g.c += buf;
         }
 
@@ -418,7 +424,7 @@ void gen_stm32f4(GenCtx& g, const target::Target& t, const Pinout& p) {
         std::snprintf(buf, sizeof buf, "    %s->PUPDR &= ~(3u << %d);\n", gp.c_str(), shift2);
         g.c += buf;
         if (pupd != 0) {
-            std::snprintf(buf, sizeof buf, "    %s->PUPDR |= (%u << %d);\n", gp.c_str(), pupd, shift2);
+            std::snprintf(buf, sizeof buf, "    %s->PUPDR |= (%uu << %d);\n", gp.c_str(), pupd, shift2);
             g.c += buf;
         }
 
@@ -483,7 +489,7 @@ void gen_esp(GenCtx& g, const target::Target& t, const Pinout& p) {
     }
     if (p.pins.empty()) g.c += "    /* No pin assignments. */\n";
     g.c += "#else\n";
-    g.c += "    /* ESP-IDF GPIO headers not available; see table above. */\n";
+    if (!p.pins.empty()) g.c += "#error Add esp_driver_gpio to component requirements\n";
     g.c += "#endif\n";
     g.c += "}\n";
 }
@@ -500,7 +506,7 @@ static bool is_milandr(const target::Target& t) {
 static bool is_mcs51(const target::Target& t) {
     const std::string core = lower(t.core);
     const std::string id = lower(t.name);
-    return core.find("mcs-51") != std::string::npos || core.find("8051") != std::string::npos ||
+    return core == "mcs51" || core.find("mcs-51") != std::string::npos || core.find("8051") != std::string::npos ||
            id.find("k1830") != std::string::npos;
 }
 
@@ -602,16 +608,108 @@ void gen_mdr(GenCtx& g, const target::Target& t, const Pinout& p) {
 
 void gen_mcs51(GenCtx& g, const target::Target& t, const Pinout& p) {
     gen_common_c_preamble(g, t, p);
-    g.c += "/* MCS-51 ports are bit-addressable SFRs (P0..P3). */\n\n";
-    g.c += "void pin_config_init(void) {\n";
-    if (p.pins.empty()) { g.c += "    /* No pin assignments. */\n}\n"; return; }
-    for (const PinAssignment& a : p.pins) {
-        g.c += "    /* " + a.pin + " = " + (a.function.empty() ? "unused" : a.function);
-        if (!a.mode.empty()) g.c += ", mode=" + a.mode;
-        if (!a.label.empty()) g.c += ", label=" + a.label;
-        g.c += " */\n";
+    std::map<int, bool> bits;
+    for (const auto& a : p.pins) {
+        const auto fn = fn_upper(a.function);
+        if (!fn.empty() && fn != "INPUT" && fn != "OUTPUT" && fn.rfind("GPIO", 0) != 0) continue;
+        const auto mode = mode_for(a);
+        if (mode != "input" && mode != "output") continue;
+        const auto& n = a.pin;
+        if (n.size() != 4 || n[0] != 'P' || n[1] < '0' || n[1] > '3' ||
+            n[2] != '.' || n[3] < '0' || n[3] > '7') continue;
+        const int address = 0x80 + (n[1] - '0') * 16 + n[3] - '0';
+        bits[address] = mode == "input" || lower(a.pull) == "up";
     }
-    g.c += "    /* TODO: set P0-P3 initial levels. MCS-51 quasi-bidirectional ports: write 1 for input. */\n";
+    for (const auto& bit : bits) {
+        const auto addr = std::to_string(bit.first);
+        g.c += "__sbit __at (" + addr + ") glitch_pin_" + addr + ";\n";
+    }
+    g.c += "\nvoid pin_config_init(void) {\n";
+    for (const auto& bit : bits)
+        g.c += "    glitch_pin_" + std::to_string(bit.first) + (bit.second ? " = 1;\n" : " = 0;\n");
+    g.c += "}\n";
+}
+
+bool gpio_function(const PinAssignment& a) {
+    const auto f = fn_upper(a.function);
+    return f.empty() || f == "GPIO" || f == "GPIO_INPUT" || f == "GPIO_OUTPUT";
+}
+
+const Route* route_for(const target::Target& t, const PinAssignment& a) {
+    for (const auto& r : routes(t)) {
+        const auto* def = find_pin(t, a.pin);
+        if (!def || def->port != "B" || def->name != "B" + std::to_string(def->index)) continue;
+        if ((def->name == r.tx && fn_upper(a.function) == r.name + "_TX") ||
+            (def->name == r.rx && fn_upper(a.function) == r.name + "_RX")) return &r;
+    }
+    return nullptr;
+}
+
+void gen_uart(GenCtx& g, const std::string& uart, const std::string& baud) {
+    g.c += "    { /* " + uart + ", 8N1 */\n"
+           "        SystemCoreClockUpdate();\n"
+           "        const uint32_t baud = " + baud + "UL;\n"
+           "        const uint32_t divisor = (uint32_t)((4ULL * SystemCoreClock + baud / 2) / baud);\n"
+           "        uint32_t source;\n"
+           "        switch (RCU->SYSCLKSTAT_bit.SYSSTAT) {\n";
+    for (const std::string src : {"OSICLK","OSECLK","PLLCLK","PLLDIVCLK"})
+        g.c += "        case RCU_SYSCLKSTAT_SYSSTAT_" + src + ": source = RCU_UARTCFG_UARTCFG_CLKSEL_" + src + "; break;\n";
+    g.c += "        default: return;\n"
+           "        }\n"
+           "        if (divisor < 64UL || divisor > 0x3FFFFFUL) return;\n"
+           "        RCU->UARTCFG[" + uart + "_Num].UARTCFG = (source << RCU_UARTCFG_UARTCFG_CLKSEL_Pos) |\n"
+           "            RCU_UARTCFG_UARTCFG_CLKEN_Msk | RCU_UARTCFG_UARTCFG_RSTDIS_Msk;\n"
+           "        " + uart + "->CR = 0;\n"
+           "        " + uart + "->IBRD = divisor >> 6;\n"
+           "        " + uart + "->FBRD = divisor & 63UL;\n"
+           "        " + uart + "->LCRH = UART_LCRH_FEN_Msk | UART_LCRH_WLEN_Msk;\n"
+           "        " + uart + "->CR = UART_CR_UARTEN_Msk | UART_CR_TXE_Msk | UART_CR_RXE_Msk;\n"
+           "    }\n";
+}
+
+void gen_vk035(GenCtx& g, const target::Target& t, const Pinout& p) {
+    gen_common_c_preamble(g, t, p);
+    g.c += "#include \"K1921VK035.h\"\n\nvoid pin_config_init(void) {\n";
+    std::set<std::string> enabled;
+    std::map<std::string,std::string> uarts;
+    for (const auto& a : p.pins) {
+        const auto* def = find_pin(t, a.pin);
+        const auto port = def->port;
+        const auto gp = "GPIO" + port;
+        if (enabled.insert(port).second) {
+            g.c += "    RCU->HCLKCFG |= RCU_HCLKCFG_" + gp + "EN_Msk;\n";
+            g.c += "    RCU->HRSTCFG |= RCU_HRSTCFG_" + gp + "EN_Msk;\n";
+        }
+        const auto idx = std::to_string(def->index);
+        const auto bit = " (1UL << " + idx + ");\n";
+        const auto reg = "    " + gp + "->";
+        const auto field = [&](const std::string& name, const std::string& value) {
+            const auto prefix = "GPIO_" + name + "_PIN" + idx;
+            g.c += reg + name + " = (" + gp + "->" + name + " & ~" + prefix + "_Msk) | ((uint32_t)"
+                 + prefix + "_" + value + " << " + prefix + "_Pos);\n";
+        };
+        g.c += reg + "OUTENCLR =" + bit;
+        if (const auto* route = route_for(t, a)) {
+            if ((route->name == "UART0" || route->name == "CAN1") && enabled.insert("QEP").second)
+                g.c += "    SIU->REMAPAF &= ~SIU_REMAPAF_QEPEN_Msk;\n";
+            if (!a.baud.empty()) uarts[route->name] = a.baud;
+            field("INMODE", "Schmitt");
+            field("OUTMODE", "PP");
+            g.c += reg + "ALTFUNCSET =" + bit;
+            g.c += reg + "DENSET =" + bit;
+            continue;
+        }
+        g.c += reg + "ALTFUNCCLR =" + bit;
+        if (!output_mode(a)) field("INMODE", "Schmitt");
+        field("PULLMODE", a.pull == "up" ? "PU" : a.pull == "down" ? "PD" : "Disable");
+        if (output_mode(a)) {
+            field("OUTMODE", a.drive == "od" ? "OD" : a.drive == "os" ? "OS" : "PP");
+            if (!a.initial.empty()) g.c += reg + (a.initial == "high" ? "DATAOUTSET =" : "DATAOUTCLR =") + bit;
+        }
+        g.c += reg + "DENSET =" + bit;
+        if (output_mode(a)) g.c += reg + "OUTENSET =" + bit;
+    }
+    for (const auto& uart : uarts) gen_uart(g, uart.first, uart.second);
     g.c += "}\n";
 }
 
@@ -625,57 +723,186 @@ void gen_generic(GenCtx& g, const target::Target& t, const Pinout& p) {
     g.c += "}\n";
 }
 
-bool write_file(const fs::path& p, const std::string& text, std::string& error) {
+// Check both outputs before replacing either. Use the same conflict detection as the editor.
+bool publish(const fs::path& base, const GenCtx& g, std::string& error) {
     std::error_code ec;
-    fs::create_directories(p.parent_path(), ec);
-    std::ofstream out(p, std::ios::binary | std::ios::trunc);
-    if (!out) { error = "не удалось записать " + p.u8string(); return false; }
-    out << text;
-    return static_cast<bool>(out);
+    const auto src = base / "src";
+    const auto generated = src / "generated";
+    const bool legacy = fs::exists(src / "pin_config.c", ec);
+    if (legacy && fs::exists(generated / "pin_config.c", ec)) {
+        error = "В проекте две реализации pin_config.c";
+        return false;
+    }
+    const auto dir = !legacy && fs::is_directory(generated, ec) ? generated : src;
+    const auto history = base / ".glitch" / "generated";
+    struct Change {
+        fs::path file;
+        std::string text;
+        editor_files::Contents before;
+    };
+    Change changes[] = {{dir / "pin_config.c", g.c, {}}, {base / "include/pin_config.h", g.h, {}},
+                        {history / "pin_config.c", g.c, {}}, {history / "pin_config.h", g.h, {}}};
+    for (auto& item : changes) {
+        for (auto part = item.file; part != base && !part.empty() && part != part.parent_path(); part = part.parent_path()) {
+            if (fs::is_symlink(part, ec)) { error = "Ссылка в пути генерации: " + part.u8string(); return false; }
+        }
+        fs::create_directories(item.file.parent_path(), ec);
+        if (ec) { error = ec.message(); return false; }
+        if (!editor_files::read(item.file.u8string(), item.before, error)) return false;
+    }
+    for (int i = 0; i < 2; ++i) {
+        const auto& out = changes[i];
+        if (out.before && *out.before != out.text && out.before != changes[i+2].before) {
+            error = "Сохраните ручные правки отдельно и переместите файл перед генерацией: " + out.file.u8string();
+            return false;
+        }
+    }
+    for (int i = 0; i < 4; ++i) {
+        auto& item = changes[i];
+        if (item.before == item.text) continue;
+        if (editor_files::save(item.file.u8string(), item.text, item.before, error)) continue;
+        error = item.file.u8string() + ": " + error;
+        for (int j = i-1; j >= 0; --j) {
+            auto& prev = changes[j];
+            if (prev.before == prev.text) continue;
+            std::string reason;
+            if (prev.before) {
+                if (!editor_files::save(prev.file.u8string(), *prev.before, prev.text, reason)) error += "; " + reason;
+            } else {
+                editor_files::Contents current;
+                if (editor_files::read(prev.file.u8string(), current, reason) && current == prev.text)
+                    fs::remove(prev.file, ec);
+            }
+        }
+        return false;
+    }
+    return true;
 }
 
 } // namespace
 
-bool load(const std::string& path, Pinout& out, std::string& error) {
-    std::ifstream in(fs::u8path(path), std::ios::binary);
-    if (!in) { error = "нет файла: " + path; return false; }
-    std::stringstream ss; ss << in.rdbuf();
+Profile profile(const target::Target& t) {
+    if (lower(t.mcu) == "k1921vk035" || lower(t.name) == "k1921vk035") return Profile::VK035;
+    if (is_stm32f1(t)) return Profile::STM32F1;
+    if (is_stm32f4(t)) return Profile::STM32F4;
+    return Profile::Generic;
+}
+
+const std::vector<Route>& routes(const target::Target& t) {
+    static const std::vector<Route> empty;
+    static const std::vector<Route> vk = {{"UART0","B10","B11"},{"UART1","B8","B9"},
+                                          {"CAN0","B15","B14"},{"CAN1","B13","B12"}};
+    return profile(t) == Profile::VK035 ? vk : empty;
+}
+
+bool assign_route(const target::Target& t, Pinout& p, const std::string& name, std::string& error) {
+    const auto& choices = routes(t);
+    const auto route = std::find_if(choices.begin(), choices.end(), [&](const Route& r){ return r.name == name; });
+    if (route == choices.end()) { error = "Нет маршрута " + name; return false; }
+    Pinout next = p;
+    for (const auto& pad : {route->tx, route->rx}) {
+        const auto fn = name + (pad == route->tx ? "_TX" : "_RX");
+        const auto* def = find_pin(t, pad);
+        if (!def || !has_function(*def, fn)) { error = pad + ": нет " + fn; return false; }
+        auto it = std::find_if(next.pins.begin(), next.pins.end(), [&](const auto& a){return lower(a.pin)==lower(pad);});
+        if (it == next.pins.end()) { next.pins.emplace_back(); it = next.pins.end()-1; it->pin = pad; }
+        if (fn_upper(it->function) == fn) continue;
+        if (it->locked || !it->function.empty() || !it->mode.empty() || !it->label.empty() ||
+            (!it->pull.empty() && it->pull != "none") || !it->drive.empty() || !it->initial.empty() || !it->speed.empty() || !it->baud.empty()) {
+            error = pad + " занят. Для " + fn + " освободите вывод клавишей Delete";
+            return false;
+        }
+        it->function = fn;
+        if (pad == route->tx && name.rfind("UART",0)==0) it->baud = "115200";
+    }
+    Pinout pair;
+    for (const auto& a : next.pins)
+        if (lower(a.pin) == lower(route->tx) || lower(a.pin) == lower(route->rx))
+            pair.pins.push_back(a);
+    const auto issues = validate(t, pair);
+    if (!issues.empty()) {
+        error = format_issues(issues) + " (Delete для сброса)";
+        return false;
+    }
+    p = std::move(next);
+    return true;
+}
+
+bool output_mode(const PinAssignment& a) { return mode_for(a) == "output"; }
+
+bool input_only(const target::Pin& pin) {
+    return pin.input_only || (has_function(pin, "GPIO_Input") && !has_function(pin, "GPIO_Output"));
+}
+
+bool load(const std::string& path, Pinout& out, std::string& error,
+          std::optional<std::string>* snapshot) {
+    editor_files::Contents bytes;
+    if (!editor_files::read(path, bytes, error)) return false;
+    if (!bytes) { error = "нет файла: " + path; return false; }
     json::Value root;
-    if (!json::parse(ss.str(), root, error)) { error = path + ": " + error; return false; }
+    if (!json::parse(*bytes, root, error)) { error = path + ": " + error; return false; }
+    using Type = json::Value::Type;
+    using Schema = std::map<std::string, Type>;
+    auto valid = [](const json::Value& obj, const Schema& fields) {
+        if (obj.type != Type::Object) return false;
+        std::set<std::string> seen;
+        for (std::size_t i = 0; i < obj.keys.size(); ++i) {
+            const auto field = fields.find(obj.keys[i]);
+            if (field == fields.end() || field->second != obj.items[i].type ||
+                !seen.insert(obj.keys[i]).second) return false;
+        }
+        return true;
+    };
+    const auto* pins = root.find("pins");
+    if (!pins || !valid(root, {{"target", Type::String}, {"pins", Type::Array}})) {
+        error = "Неизвестный формат pinout.json: " + path;
+        return false;
+    }
+    const Schema fields = {{"pin", Type::String}, {"function", Type::String}, {"mode", Type::String},
+                           {"speed", Type::String}, {"pull", Type::String}, {"label", Type::String},
+                           {"locked", Type::Bool}, {"drive", Type::String}, {"initial", Type::String}, {"baud", Type::String}};
     Pinout p;
     p.target = root.text("target");
-    const json::Value* pins = root.find("pins");
-    if (pins && pins->type == json::Value::Type::Array) {
-        for (const json::Value& item : pins->items) {
-            if (item.type != json::Value::Type::Object) continue;
-            PinAssignment a;
-            a.pin = item.text("pin");
-            a.function = item.text("function");
-            a.mode = item.text("mode");
-            a.pull = item.text("pull");
-            a.speed = item.text("speed");
-            a.label = item.text("label");
-            if (const json::Value* lk = item.find("locked")) a.locked = lk->boolean;
-            if (!a.pin.empty()) p.pins.push_back(a);
+    std::set<std::string> names;
+    for (const auto& item : pins->items) {
+        const auto name = item.text("pin");
+        if (!valid(item, fields) || name.empty() || !names.insert(lower(name)).second) {
+            error = "Некорректная или повторная запись pins №" + std::to_string(p.pins.size() + 1);
+            return false;
         }
+        const auto* locked = item.find("locked");
+        p.pins.push_back({name, item.text("function"), item.text("mode"), item.text("pull"),
+                          item.text("speed"), item.text("label"), locked && locked->boolean, item.text("drive"), item.text("initial"), item.text("baud")});
     }
+    if (snapshot) *snapshot = bytes;
     out = p;
     return true;
 }
 
-bool save(const std::string& path, const Pinout& p, std::string& error) {
+bool save(const std::string& path, const Pinout& p, std::string& error,
+          std::optional<std::string>* snapshot) {
     std::error_code ec;
-    fs::create_directories(fs::u8path(path).parent_path(), ec);
-    std::ofstream out(fs::u8path(path), std::ios::binary | std::ios::trunc);
-    if (!out) { error = "не удалось записать " + path; return false; }
+    if (fs::is_symlink(fs::u8path(path), ec)) { error = "Ссылка вместо pinout.json"; return false; }
+    const auto parent = fs::u8path(path).parent_path();
+    if (!parent.empty()) fs::create_directories(parent, ec);
+    if (ec) { error = ec.message(); return false; }
+    editor_files::Contents before;
+    if (snapshot) before = *snapshot;
+    else if (!editor_files::read(path, before, error)) return false;
+    std::ostringstream out;
     write_json(path, p, out);
-    return static_cast<bool>(out);
+    if (!editor_files::save(path, out.str(), before, error)) return false;
+    if (snapshot) *snapshot = out.str();
+    return true;
 }
 
 std::vector<Issue> validate(const target::Target& t, const Pinout& p) {
     std::vector<Issue> issues;
     std::set<std::string> seen_pins;
     std::set<std::string> seen_funcs;
+    std::map<int, std::string> exti;
+    std::map<std::string, int> routed;
+    const auto model = profile(t);
     for (const PinAssignment& a : p.pins) {
         const std::string key = lower(a.pin);
         if (!seen_pins.insert(key).second) {
@@ -684,8 +911,40 @@ std::vector<Issue> validate(const target::Target& t, const Pinout& p) {
         }
         const target::Pin* def = find_pin(t, a.pin);
         if (!def) {
-            if (!t.pins.empty()) issues.push_back(Issue{a.pin, "неизвестный пин для цели " + t.name});
+            if (!t.pins.empty() || model == Profile::VK035) issues.push_back(Issue{a.pin, "неизвестный пин для цели " + t.name});
             continue;
+        }
+        if (a.function.empty() && a.mode.empty() && (a.pull.empty() || a.pull == "none")) continue;
+        if (input_only(*def) && (output_mode(a) || fn_upper(a.function) == "GPIO_OUTPUT"))
+            issues.push_back({a.pin, "вывод доступен только для входа"});
+        if (is_esp(t) && input_only(*def) && (lower(a.pull) == "up" || lower(a.pull) == "down") &&
+            (t.name == "esp32" || t.idf_target == "esp32") && def->index >= 34)
+            issues.push_back({a.pin, "для этого входа нужна внешняя подтяжка"});
+        if ((model == Profile::STM32F1 || model == Profile::STM32F4) &&
+            fn_upper(a.function) == "EXTI" && def->index >= 0) {
+            const auto inserted = exti.emplace(def->index, a.pin);
+            if (!inserted.second)
+                issues.push_back({a.pin, "EXTI" + std::to_string(def->index) + " уже занята " + inserted.first->second});
+        }
+        if ((fn_upper(a.function) == "GPIO_INPUT" && mode_for(a) != "input") ||
+            (fn_upper(a.function) == "GPIO_OUTPUT" && !output_mode(a)))
+            issues.push_back({a.pin, "режим не соответствует направлению GPIO"});
+        if (model == Profile::VK035) {
+            if (const auto* route = route_for(t, a)) {
+                ++routed[route->name];
+                if ((!a.mode.empty() && a.mode != "af") || (!a.pull.empty() && a.pull != "none") ||
+                    !a.drive.empty() || !a.initial.empty())
+                    issues.push_back({a.pin, "для маршрута сбросьте параметры GPIO"});
+                if (!a.baud.empty() && (route->name.rfind("UART",0) != 0 || def->name != route->tx ||
+                    (a.baud != "9600" && a.baud != "38400" && a.baud != "57600" && a.baud != "115200")))
+                    issues.push_back({a.pin, "недопустимая скорость UART"});
+            } else if ((def->port != "A" && def->port != "B") || def->index < 0 || def->index > 15 ||
+                !gpio_function(a) || (!output_mode(a) && mode_for(a) != "input"))
+                issues.push_back({a.pin, "К1921ВК035: генерация доступна для GPIO, UART и выводов CAN"});
+            if ((!a.drive.empty() && a.drive != "pp" && a.drive != "od" && a.drive != "os") ||
+                (!a.initial.empty() && a.initial != "high" && a.initial != "low") ||
+                (!a.pull.empty() && a.pull != "up" && a.pull != "down" && a.pull != "none"))
+                issues.push_back({a.pin, "неизвестные параметры GPIO"});
         }
         if (!a.function.empty() && !has_function(*def, a.function)) {
             issues.push_back(Issue{a.pin, "функция '" + a.function + "' не поддерживается пином " + def->name});
@@ -715,6 +974,10 @@ std::vector<Issue> validate(const target::Target& t, const Pinout& p) {
             }
         }
     }
+    for (const auto& route : routes(t)) {
+        if (routed[route.name] == 1)
+            issues.push_back({route.name, "нужна пара TX " + route.tx + " и RX " + route.rx});
+    }
     return issues;
 }
 
@@ -727,10 +990,20 @@ std::string format_issues(const std::vector<Issue>& issues) {
     return out;
 }
 
-bool generate(const target::Target& t, const Pinout& p, const std::string& project_dir, std::string& error) {
+bool generate(const target::Target& t, const Pinout& assignments, const std::string& project_dir, std::string& error) {
+    // The configuration window also supplies blank rows for every unused pin.
+    Pinout p = assignments;
+    p.pins.erase(std::remove_if(p.pins.begin(), p.pins.end(), [](const PinAssignment& a) {
+        return a.function.empty() && a.mode.empty() && (a.pull.empty() || a.pull == "none");
+    }), p.pins.end());
+    if (profile(t) != Profile::Generic || is_esp(t)) {
+        const auto issues = validate(t, p);
+        if (!issues.empty()) { error = format_issues(issues); return false; }
+    }
     GenCtx g;
     gen_header(g, t, p);
-    if (is_avr(t)) gen_avr(g, t, p);
+    if (profile(t) == Profile::VK035) gen_vk035(g, t, p);
+    else if (is_avr(t)) gen_avr(g, t, p);
     else if (is_stm32f1(t)) gen_stm32f1(g, t, p);
     else if (is_stm32f4(t)) gen_stm32f4(g, t, p);
     else if (is_esp(t)) gen_esp(g, t, p);
@@ -738,10 +1011,7 @@ bool generate(const target::Target& t, const Pinout& p, const std::string& proje
     else if (is_mcs51(t)) gen_mcs51(g, t, p);
     else gen_generic(g, t, p);
 
-    const fs::path base = fs::u8path(project_dir);
-    if (!write_file(base / "include" / "pin_config.h", g.h, error)) return false;
-    if (!write_file(base / "src" / "pin_config.c", g.c, error)) return false;
-    return true;
+    return publish(fs::u8path(project_dir), g, error);
 }
 
 } // namespace pinout

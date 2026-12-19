@@ -256,14 +256,14 @@ bool console_has(App& app, const std::string& needle) {
 
 namespace {
 
-std::string compiler_tool_name(const std::string& target_name) {
+std::string compiler_tool_name(const std::string& repo, const std::string& target_name) {
     std::vector<target::IndexEntry> index;
     std::string error;
-    if (!target::read_index(PROJECT_SOURCE_DIR "/targets", index, error)) return {};
+    if (!target::read_index(repo + "/targets", index, error)) return {};
     for (const target::IndexEntry& e : index) {
         if (e.name != target_name) continue;
         target::Target t;
-        if (target::load(std::string(PROJECT_SOURCE_DIR) + "/targets/" + e.path, t, error)) return t.compiler_tool;
+        if (target::load(repo + "/targets/" + e.path, t, error)) return t.compiler_tool;
     }
     return {};
 }
@@ -272,7 +272,7 @@ std::string compiler_tool_name(const std::string& target_name) {
 
 int run_selftest(App& app, const SelftestOptions& o) {
     // A compiler installed from tools/manifest.json makes the "no compiler" steps moot.
-    bool compiler_preinstalled = !tools::find(compiler_tool_name(o.target)).empty();
+    bool compiler_preinstalled = !tools::find(compiler_tool_name(o.repo, o.target)).empty();
     g_app = &app;
     // The steps assume a fixed window size: the window manager may give a narrower one.
     if (SDL_Window* win = app.main_window()) {
@@ -376,7 +376,7 @@ int run_selftest(App& app, const SelftestOptions& o) {
     click_rect(app, nullptr, app.layout().build);
     wait_idle(app);
     g_yes_answer = false;
-    compiler_preinstalled = compiler_preinstalled || !tools::find(compiler_tool_name(o.target)).empty();
+    compiler_preinstalled = compiler_preinstalled || !tools::find(compiler_tool_name(o.repo, o.target)).empty();
     check(app.build_ok(), "кнопка «Собрать» собирает проект");
     const std::string build_dir = dir + "/build/" + o.target;
     const std::string bin = find_firmware_bin(build_dir);

@@ -59,7 +59,7 @@ Section "Glitch IDE" SecMain
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "DisplayIcon" '"$INSTDIR\glitch-ide.exe"'
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "Publisher" "GlitchIDE"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "DisplayVersion" "0.3.0"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "DisplayVersion" "0.4.0"
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "NoModify" 1
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlitchIDE" "NoRepair" 1
   WriteUninstaller "$INSTDIR\uninstall.exe"

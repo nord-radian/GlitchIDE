@@ -19,6 +19,10 @@ struct File {
 // Empty without an SDK folder. ESP-IDF targets give nothing: the IDF build owns its tree.
 std::vector<File> list(const target::Target& t, const std::string& sdk_root);
 
+// Install a target snapshot once. Existing snapshots are never merged or replaced.
+bool install(const target::Target& target, const std::string& cache, const std::string& target_dir,
+             const std::string& project, std::string& error);
+
 // Entries of the virtual "sdk" folder for the project tree, in tree order, all marked as vendor.
 // Empty when there are no files.
 std::vector<project::Entry> tree_entries(const std::vector<File>& files);

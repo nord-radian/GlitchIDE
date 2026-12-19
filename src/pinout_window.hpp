@@ -17,8 +17,8 @@ namespace ide {
 
 class PinoutWindow {
 public:
-    using SaveFn = std::function<void(const pinout::Pinout&)>;
-    using GenerateFn = std::function<void(const pinout::Pinout&)>;
+    using SaveFn = std::function<std::string(const pinout::Pinout&)>;
+    using GenerateFn = std::function<std::string(const pinout::Pinout&)>;
 
     bool open(const ui::Palette& palette, const ui::Fonts& fonts);
     void close();
@@ -65,6 +65,8 @@ private:
 
     int selected_ = 0;
     float scroll_ = 0.0f;
+    float detail_scroll_ = 0.0f, detail_limit_ = 0.0f;
+    int revealed_ = -1;
     std::string status_;
     std::string issues_text_;
     std::vector<Hit> rows_;

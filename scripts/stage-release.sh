@@ -14,6 +14,12 @@ for file in "${files[@]}"; do
     test -s "dist/$file"
     grep -Fq "downloads/glitch-ide/$version/$file" "$site/glitch-ide.html"
 done
+# Windows uses an unversioned installer name. Reject stale builds before staging.
+if ! 7z x -so "dist/Glitch-IDE-Setup-x86_64.exe" README.md | grep -Fx "# Glitch IDE $version Alpha" >/dev/null; then
+    echo "Проверьте версию Windows-установщика и наличие 7z. Ожидается $version Alpha." >&2
+    exit 1
+fi
+(cd dist && sha256sum --check --strict "$linux.tar.gz.sha256")
 mkdir -p "$release" "$web"
 for file in "${files[@]}"; do cp "dist/$file" "$release/"; done
 (cd "$release" && sha256sum "${files[@]}" > SHA256SUMS.txt)

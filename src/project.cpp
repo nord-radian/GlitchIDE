@@ -37,7 +37,12 @@ void scan_into(const fs::path& dir, const std::string& prefix, int depth, std::v
     for (; !ec && it != fs::directory_iterator(); it.increment(ec)) {
         const fs::directory_entry& e = *it;
         const std::string name = e.path().filename().u8string();
-        if (hidden(name) || (depth == 0 && (name == "build" || name == "sdk"))) continue;
+        if (hidden(name) || (depth == 0 && name == "build")) continue;
+        if (depth == 0 && name == "sdk") {
+            Info info;
+            std::string error;
+            if (!read(dir.u8string(), info, error) || !info.local_sdk) continue;
+        }
         std::error_code entry_ec;
         if (e.is_symlink(entry_ec)) continue;
         if (e.is_directory(entry_ec)) {
@@ -100,6 +105,7 @@ bool read(const std::string& dir, Info& out, std::string& error) {
         if (section == "project") {
             if (key == "name") info.name = value;
             else if (key == "target") info.target = value;
+            else if (key == "sdk") info.local_sdk = value == "local";
             else if (key == "linker") info.linker = value;
             else if (key == "env") info.env = value;
         } else if (section.rfind("env:", 0) == 0) {
@@ -131,6 +137,7 @@ bool write(const Info& info, std::string& error) {
     const std::string env = info.env.empty() ? "debug" : info.env;
     out << "[project]\nname = " << info.name << "\ntarget = " << info.target << "\n";
     out << "env = " << env << "\n";
+    if (info.local_sdk) out << "sdk = local\n";
     if (!info.linker.empty()) out << "linker = " << info.linker << "\n";
 
     auto write_env = [&](const std::string& name) {

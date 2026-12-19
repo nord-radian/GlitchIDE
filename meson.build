@@ -1,7 +1,7 @@
 project(
   'glitch-ide',
   ['c', 'cpp'],
-  version: '0.3.0',
+  version: '0.4.0',
   default_options: ['c_std=gnu11', 'cpp_std=c++17', 'warning_level=2'],
 )
 
@@ -144,6 +144,7 @@ core_tests = executable(
   'src/serial_monitor.cpp',
   'src/target.cpp',
   'src/pinout.cpp',
+  'src/editor_files.cpp',
   'src/catalog.cpp',
   'src/target_check.cpp',
   'src/svd.cpp',
@@ -216,6 +217,7 @@ ide_exe = executable(
   dependencies: deps,
   include_directories: inc,
   cpp_args: ['-DPROJECT_SOURCE_DIR="@0@"'.format(meson.project_source_root())],
+  win_subsystem: 'windows',
   install: true,
 )
 

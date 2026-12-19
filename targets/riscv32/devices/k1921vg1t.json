@@ -79,7 +79,6 @@
   "sdk": {
     "kind": "git",
     "url": "https://gitflic.ru/project/niiet/k1921vg1t_sdk.git",
-    "rev": "main",
     "root": "."
   },
   "debug_probe": [],

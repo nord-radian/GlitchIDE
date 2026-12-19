@@ -24,6 +24,7 @@ struct Info {
     std::string linker;
     std::string env = "debug";
     std::map<std::string, BuildEnv> envs;
+    bool local_sdk = false;
 };
 
 bool read(const std::string& dir, Info& out, std::string& error);
@@ -43,7 +44,7 @@ struct Entry {
 };
 
 // Folders and files in tree order: folders first, names sorted without case.
-// build/ and sdk/ at the top level (SDK copies, shown as the SDK folder) and hidden entries are left out.
+// Skip build/, hidden entries and legacy SDK overlays. Local SDKs are ordinary project files.
 std::vector<Entry> scan(const std::string& dir);
 
 
