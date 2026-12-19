@@ -1,6 +1,6 @@
 <img src="packaging/linux/glitch-ide.svg" width="88" alt="Glitch IDE">
 
-# Glitch IDE 0.3.0 Alpha
+# Glitch IDE 0.4.0 Alpha
 
 Нативная IDE для микроконтроллеров: SDL3 и собственный UI, без Chromium и без Python.
 Окно, шрифты, диалоги и состояние окна взяты из Marked-text-down.
